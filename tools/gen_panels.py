@@ -1,0 +1,312 @@
+#!/usr/bin/env python3
+"""Erzeugt die Frontplatten (res/*.svg), die Bauteil-Grafiken (res/components/*.svg)
+und die Positions-Header (src/layout/*.hpp) aus EINER Layout-Beschreibung.
+
+Text wird in Pfade umgewandelt (Rack/nanosvg kann keine <text>-Elemente).
+Schrift: Inter (SIL Open Font License 1.1).
+
+Aufruf:  python3 tools/gen_panels.py
+"""
+import math
+import os
+import sys
+
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.transformPen import TransformPen
+from fontTools.ttLib import TTFont
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+FONT_DIR = os.environ.get("CLEE_FONT_DIR", "/usr/share/fonts/opentype/inter")
+
+HP = 5.08
+H = 128.5
+
+# Farben (cleebration Rack, Familie „Stimme“)
+BG = "#1f2027"
+BAND = "#272932"
+TEXT = "#e8e4dc"
+DIM = "#8f8b83"
+ACCENT = "#f29e38"
+OUTBOX = "#34363f"
+
+# Bauteilgrößen (Durchmesser in mm) – müssen zu res/components passen
+SIZE = {"big": 11.0, "knob": 7.6, "trim": 6.0, "in": 8.0, "out": 8.0, "button": 6.0, "light": 2.2}
+
+
+class Font:
+    def __init__(self, path):
+        self.f = TTFont(path)
+        self.gs = self.f.getGlyphSet()
+        self.cmap = self.f.getBestCmap()
+        self.upm = self.f["head"].unitsPerEm
+        self.hmtx = self.f["hmtx"]
+
+    def width(self, text, size):
+        w = 0
+        for ch in text:
+            g = self.cmap.get(ord(ch))
+            if g:
+                w += self.hmtx[g][0]
+        return w * size / self.upm
+
+    def path(self, text, size, x, y, anchor="middle", rotate=0.0):
+        """Pfad-Daten für Text; (x,y) = Grundlinie, anchor = start|middle|end."""
+        s = size / self.upm
+        w = self.width(text, size)
+        dx = {"start": 0, "middle": -w / 2, "end": -w}[anchor]
+        out = []
+        cursor = 0.0
+        ca, sa = math.cos(math.radians(rotate)), math.sin(math.radians(rotate))
+        for ch in text:
+            g = self.cmap.get(ord(ch))
+            if not g:
+                continue
+            pen = SVGPathPen(self.gs)
+            # Glyph: Skalieren, y spiegeln, verschieben, drehen um (x,y)
+            lx = dx + cursor
+            t = (s * ca, s * sa, s * sa, -s * ca, 0, 0)
+            # Lokale Verschiebung lx entlang der Textrichtung
+            ox = x + lx * ca
+            oy = y + lx * sa
+            tpen = TransformPen(pen, (s * ca, s * sa, s * sa * 1, -s * ca, ox, oy)) if rotate else \
+                TransformPen(pen, (s, 0, 0, -s, x + lx, y))
+            self.gs[g].draw(tpen)
+            d = pen.getCommands()
+            if d:
+                out.append(d)
+            cursor += self.hmtx[g][0] * s
+        return " ".join(out)
+
+
+BOLD = Font(os.path.join(FONT_DIR, "Inter-Bold.otf"))
+SEMI = Font(os.path.join(FONT_DIR, "Inter-SemiBold.otf"))
+
+
+def text(font, s, size, x, y, color, anchor="middle", rotate=0.0):
+    d = font.path(s, size, x, y, anchor, rotate)
+    return f'<path fill="{color}" d="{d}"/>' if d else ""
+
+
+# ---------------------------------------------------------------------------
+# Layouts. Element: (art, name, x, y, beschriftung[, extra])
+# art: big | knob | trim | in | out | button | light
+# ---------------------------------------------------------------------------
+MODULES = {
+    "Blende": {"hp": 3, "title": None, "items": []},
+    "Ton": {
+        "hp": 10,
+        "title": "TON",
+        "items": [
+            ("big", "FREQ", 15.0, 28.0, "FREQ"),
+            ("big", "MORPH", 35.8, 28.0, "FORM"),
+            ("knob", "FINE", 15.0, 47.0, "FEIN"),
+            ("knob", "PW", 35.8, 47.0, "PULS"),
+            ("trim", "FM_AMT", 10.0, 63.0, "FM"),
+            ("trim", "PWM_AMT", 25.4, 63.0, "PWM"),
+            ("trim", "MORPH_AMT", 40.8, 63.0, "FORM"),
+            ("in", "VOCT", 10.0, 80.0, "V/OKT"),
+            ("in", "SYNC", 25.4, 80.0, "SYNC"),
+            ("in", "FM", 40.8, 80.0, "FM"),
+            ("in", "PWM", 10.0, 95.0, "PWM"),
+            ("in", "MORPH", 25.4, 95.0, "FORM"),
+            ("out", "MIX", 40.8, 95.0, "MIX"),
+            ("out", "SIN", 8.4, 111.0, "SIN"),
+            ("out", "TRI", 19.7, 111.0, "DREI"),
+            ("out", "SAW", 31.1, 111.0, "SÄGE"),
+            ("out", "SQR", 42.4, 111.0, "RECHT"),
+        ],
+    },
+    "Sieb": {
+        "hp": 8,
+        "title": "SIEB",
+        "items": [
+            ("big", "FREQ", 11.0, 28.0, "FREQ"),
+            ("big", "RES", 29.6, 28.0, "RESO"),
+            ("knob", "DRIVE", 11.0, 48.0, "DRIVE"),
+            ("knob", "MODE", 29.6, 48.0, "", "modes"),
+            ("trim", "FM_AMT", 11.0, 65.0, "FM"),
+            ("trim", "RES_AMT", 29.6, 65.0, "RESO"),
+            ("in", "IN", 8.0, 82.0, "EIN"),
+            ("in", "VOCT", 20.3, 82.0, "V/OKT"),
+            ("in", "FM", 32.6, 82.0, "FM"),
+            ("in", "RES", 8.0, 98.0, "RESO"),
+            ("in", "DRIVE", 20.3, 98.0, "DRIVE"),
+            ("out", "OUT", 32.6, 98.0, "AUS"),
+        ],
+    },
+    "Bogen": {
+        "hp": 6,
+        "title": "BOGEN",
+        "items": [
+            ("big", "ATTACK", 9.0, 28.0, "A"),
+            ("big", "DECAY", 21.5, 28.0, "D"),
+            ("big", "SUSTAIN", 9.0, 48.0, "S"),
+            ("big", "RELEASE", 21.5, 48.0, "R"),
+            ("light", "ATTACK", 4.2, 20.0, ""),
+            ("light", "DECAY", 26.3, 20.0, ""),
+            ("light", "SUSTAIN", 4.2, 40.0, ""),
+            ("light", "RELEASE", 26.3, 40.0, ""),
+            ("button", "LOOP", 9.0, 65.5, "SCHLEIFE"),
+            ("light", "LOOP", 21.5, 65.5, ""),
+            ("in", "GATE", 9.0, 82.0, "GATE"),
+            ("in", "RETRIG", 21.5, 82.0, "NEU"),
+            ("out", "ENV", 9.0, 100.0, "HÜLLE"),
+            ("out", "EOC", 21.5, 100.0, "ENDE"),
+        ],
+    },
+    "Pegel": {
+        "hp": 8,
+        "title": "PEGEL",
+        "header": [("EIN", 6.6), ("CV", 16.3), ("PEGEL", 25.6), ("AUS", 34.6)],
+        "items": [
+            *[item for i in range(4) for item in (
+                ("in", f"IN{i+1}", 6.6, 26.0 + i * 16.0, ""),
+                ("in", f"CV{i+1}", 16.3, 26.0 + i * 16.0, ""),
+                ("knob", f"LEVEL{i+1}", 25.6, 26.0 + i * 16.0, ""),
+                ("out", f"OUT{i+1}", 34.6, 26.0 + i * 16.0, ""),
+            )],
+            ("big", "MASTER", 12.0, 101.0, "SUMME"),
+            ("out", "MIX", 30.0, 101.0, "MIX"),
+        ],
+    },
+}
+
+MODE_LABELS = ["TP24", "TP12", "BP", "HP"]
+MODE_ANGLES = [-135.0, -45.0, 45.0, 135.0]  # Grad, 0 = oben (passt zu minAngle/maxAngle in components.hpp)
+
+
+def screws(w):
+    xs = [7.62] if w < 20 else [7.62, w - 7.62]
+    out = []
+    for x in xs:
+        for y in (3.0, H - 3.0):
+            out.append(f'<rect x="{x-2.2:.2f}" y="{y-1.1:.2f}" width="4.4" height="2.2" rx="1.1" fill="#121318"/>')
+    return out
+
+
+def panel_svg(name, spec):
+    w = spec["hp"] * HP
+    el = [f'<rect width="{w:.2f}" height="{H}" fill="{BG}"/>']
+    if spec["title"]:
+        el.append(f'<rect width="{w:.2f}" height="14" fill="{BAND}"/>')
+        el.append(f'<rect y="14" width="{w:.2f}" height="0.6" fill="{ACCENT}"/>')
+        el.append(text(BOLD, spec["title"], 5.2, w / 2, 11.0, ACCENT))
+    # Ausgangs-Felder zuerst (Hintergrund)
+    for it in spec["items"]:
+        art, _, x, y, label = it[:5]
+        if art == "out":
+            top = y - (9.6 if label else 5.2)
+            el.append(f'<rect x="{x-5.0:.2f}" y="{top:.2f}" width="10" height="{y+5.0-top:.2f}" rx="1.4" fill="{OUTBOX}"/>')
+    for hdr, hx in spec.get("header", []):
+        el.append(text(SEMI, hdr, 2.3, hx, 19.0, ACCENT if hdr == "AUS" else TEXT))
+    for it in spec["items"]:
+        art, _, x, y, label = it[:5]
+        extra = it[5] if len(it) > 5 else None
+        r = SIZE[art] / 2
+        if label:
+            if art == "button":
+                el.append(text(SEMI, label, 2.2, x, y - r - 1.6, TEXT))
+            else:
+                color = ACCENT if art == "out" else TEXT
+                size = 3.0 if art == "big" and len(label) == 1 else 2.3
+                el.append(text(SEMI, label, size, x, y - r - 1.6, color))
+        if art in ("big", "knob"):
+            # Skalenpunkte (min, mitte, max)
+            for a in (-150, 150):
+                ax = x + (r + 1.0) * math.sin(math.radians(a))
+                ay = y - (r + 1.0) * math.cos(math.radians(a))
+                el.append(f'<circle cx="{ax:.2f}" cy="{ay:.2f}" r="0.35" fill="{DIM}"/>')
+        if extra == "modes":
+            for lab, a in zip(MODE_LABELS, MODE_ANGLES):
+                rr = r + 2.8
+                ax = x + rr * math.sin(math.radians(a))
+                ay = y - rr * math.cos(math.radians(a)) + 0.8
+                anchor = "end" if a < 0 else "start"
+                ax += -0.3 if a < 0 else 0.3
+                el.append(text(SEMI, lab, 2.0, ax, ay, TEXT, anchor))
+                tx = x + (r + 0.9) * math.sin(math.radians(a))
+                ty = y - (r + 0.9) * math.cos(math.radians(a))
+                el.append(f'<circle cx="{tx:.2f}" cy="{ty:.2f}" r="0.35" fill="{ACCENT}"/>')
+            el.append(text(SEMI, "MODUS", 2.3, x, y + r + 4.2, TEXT))
+    # Logo unten
+    if spec["hp"] >= 6:
+        el.append(text(SEMI, "cleebration", 2.6, w / 2, H - 6.6, DIM))
+    else:
+        # schmale Blende: senkrechtes Logo + Akzentpunkt
+        el.append(text(BOLD, "cleebration", 4.2, w / 2 + 1.5, H / 2 + 22, DIM, "start", rotate=-90))
+        el.append(f'<circle cx="{w/2:.2f}" cy="{H/2+28:.2f}" r="1.3" fill="{ACCENT}"/>')
+        el.append(f'<rect x="{w/2-0.3:.2f}" y="14" width="0.6" height="{H/2-20:.2f}" fill="{BAND}"/>')
+    el += screws(w)
+    body = "\n  ".join(e for e in el if e)
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:.2f}mm" height="{H}mm" '
+            f'viewBox="0 0 {w:.2f} {H}">\n  {body}\n</svg>\n')
+
+
+def layout_hpp(name, spec):
+    lines = ["// Automatisch erzeugt von tools/gen_panels.py – nicht von Hand ändern.",
+             "#pragma once", "", f"namespace layout {{ namespace {name.lower()} {{", "",
+             "struct P { float x, y; };",
+             f"static const float WIDTH_HP = {spec['hp']};"]
+    seen = set()
+    for it in spec["items"]:
+        art, key, x, y = it[:4]
+        cname = f"{key}_{'LIGHT' if art == 'light' else {'in': 'IN', 'out': 'OUT'}.get(art, 'PARAM')}"
+        if cname in seen:
+            continue
+        seen.add(cname)
+        lines.append(f"static const P {cname} = {{{x:.2f}f, {y:.2f}f}};")
+    lines += ["", "}} // namespace", ""]
+    return "\n".join(lines)
+
+
+def knob_svg(d, cap, ring, line, lw):
+    r = d / 2
+    return (f'<?xml version="1.0" encoding="UTF-8"?>\n'
+            f'<svg xmlns="http://www.w3.org/2000/svg" width="{d}mm" height="{d}mm" viewBox="0 0 {d} {d}">\n'
+            f'  <circle cx="{r}" cy="{r}" r="{r}" fill="{ring}"/>\n'
+            f'  <circle cx="{r}" cy="{r}" r="{r*0.84:.3f}" fill="{cap}"/>\n'
+            f'  <line x1="{r}" y1="{r*0.35:.3f}" x2="{r}" y2="{r*0.9:.3f}" stroke="{line}" stroke-width="{lw}" stroke-linecap="round"/>\n'
+            f'</svg>\n')
+
+
+def components():
+    c = {}
+    c["KnobGross.svg"] = knob_svg(SIZE["big"], "#2c2e37", "#121318", ACCENT, 0.9)
+    c["Knob.svg"] = knob_svg(SIZE["knob"], "#2c2e37", "#121318", ACCENT, 0.75)
+    c["Trimmer.svg"] = knob_svg(SIZE["trim"], "#5a5c66", "#2a2b31", TEXT, 0.6)
+    d = SIZE["in"]
+    r = d / 2
+    c["Buchse.svg"] = (f'<?xml version="1.0" encoding="UTF-8"?>\n'
+                       f'<svg xmlns="http://www.w3.org/2000/svg" width="{d}mm" height="{d}mm" viewBox="0 0 {d} {d}">\n'
+                       f'  <circle cx="{r}" cy="{r}" r="{r}" fill="#121318"/>\n'
+                       f'  <circle cx="{r}" cy="{r}" r="{r*0.82:.3f}" fill="#c9c6bf"/>\n'
+                       f'  <circle cx="{r}" cy="{r}" r="{r*0.6:.3f}" fill="#77746e"/>\n'
+                       f'  <circle cx="{r}" cy="{r}" r="{r*0.42:.3f}" fill="#0b0b0e"/>\n'
+                       f'</svg>\n')
+    d = SIZE["button"]
+    for i, fill in enumerate(("#3a3c46", ACCENT)):
+        c[f"Taster{i}.svg"] = (f'<?xml version="1.0" encoding="UTF-8"?>\n'
+                               f'<svg xmlns="http://www.w3.org/2000/svg" width="{d}mm" height="{d}mm" viewBox="0 0 {d} {d}">\n'
+                               f'  <rect width="{d}" height="{d}" rx="1.2" fill="#121318"/>\n'
+                               f'  <rect x="0.6" y="0.6" width="{d-1.2}" height="{d-1.2}" rx="0.9" fill="{fill}"/>\n'
+                               f'</svg>\n')
+    return c
+
+
+def main():
+    os.makedirs(os.path.join(ROOT, "res", "components"), exist_ok=True)
+    os.makedirs(os.path.join(ROOT, "src", "layout"), exist_ok=True)
+    for name, spec in MODULES.items():
+        with open(os.path.join(ROOT, "res", f"{name}.svg"), "w") as f:
+            f.write(panel_svg(name, spec))
+        with open(os.path.join(ROOT, "src", "layout", f"{name}.hpp"), "w") as f:
+            f.write(layout_hpp(name, spec))
+    for fn, svg in components().items():
+        with open(os.path.join(ROOT, "res", "components", fn), "w") as f:
+            f.write(svg)
+    print("ok:", ", ".join(MODULES))
+
+
+if __name__ == "__main__":
+    sys.exit(main())

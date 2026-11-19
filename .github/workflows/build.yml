@@ -1,0 +1,63 @@
+# Baut das Plugin für Linux, Windows und Mac (x64 + arm64) und hängt die Pakete als Artefakte an.
+# Nach dem Muster des VCV-Community-Workflows (Toolchain-Container von qno). Erster Lauf = Prüfung.
+name: Build
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+env:
+  rack-sdk-version: latest
+  rack-plugin-toolchain-dir: /home/build/rack-plugin-toolchain
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: DSP-Tests
+        run: make -C tests
+
+  build-lin-win:
+    needs: test
+    runs-on: ubuntu-latest
+    container:
+      image: ghcr.io/qno/rack-plugin-toolchain-win-linux
+      options: --user root
+    strategy:
+      matrix:
+        platform: [win-x64, lin-x64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build
+        run: |
+          export PLUGIN_DIR=$GITHUB_WORKSPACE
+          pushd ${{ env.rack-plugin-toolchain-dir }}
+          make plugin-build-${{ matrix.platform }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cleebration-${{ matrix.platform }}
+          path: ${{ env.rack-plugin-toolchain-dir }}/plugin-build/*.vcvplugin
+
+  build-mac:
+    needs: test
+    runs-on: macos-latest
+    strategy:
+      matrix:
+        platform: [x64, arm64]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rack SDK holen
+        run: |
+          curl -L -o sdk.zip https://vcvrack.com/downloads/Rack-SDK-${{ env.rack-sdk-version }}-mac-${{ matrix.platform }}.zip
+          unzip -q sdk.zip
+      - name: Build
+        run: |
+          brew install jq || true
+          make dist RACK_DIR=$GITHUB_WORKSPACE/Rack-SDK CROSS_COMPILE=${{ matrix.platform == 'arm64' && 'arm64-apple-darwin' || 'x86_64-apple-darwin' }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cleebration-mac-${{ matrix.platform }}
+          path: dist/*.vcvplugin

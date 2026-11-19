@@ -1,0 +1,47 @@
+{
+  "slug": "Cleebration",
+  "name": "cleebration",
+  "version": "2.0.0",
+  "license": "GPL-3.0-or-later",
+  "brand": "cleebration",
+  "author": "Christian Leeb",
+  "authorEmail": "chris@cleebration.com",
+  "authorUrl": "https://cleebration.com",
+  "pluginUrl": "https://cleebration.com/rack",
+  "manualUrl": "https://github.com/cleebration/vcv-cleebration#readme",
+  "sourceUrl": "https://github.com/cleebration/vcv-cleebration",
+  "donateUrl": "",
+  "changelogUrl": "https://github.com/cleebration/vcv-cleebration/blob/main/CHANGELOG.md",
+  "modules": [
+    {
+      "slug": "Blende",
+      "name": "Blende",
+      "description": "Leerplatte 3 TE mit cleebration-Logo / blank panel",
+      "tags": ["Blank"]
+    },
+    {
+      "slug": "Ton",
+      "name": "Ton",
+      "description": "Oszillator mit Sinus, Dreieck, Säge, Rechteck und Form-Morph / morphing VCO",
+      "tags": ["VCO", "Polyphonic", "Hard sync"]
+    },
+    {
+      "slug": "Sieb",
+      "name": "Sieb",
+      "description": "Filter: Tiefpass 24/12 dB, Bandpass, Hochpass mit Drive / multimode VCF",
+      "tags": ["VCF", "Polyphonic", "Distortion"]
+    },
+    {
+      "slug": "Bogen",
+      "name": "Bogen",
+      "description": "ADSR-Hüllkurve mit Schleife und Ende-Trigger / looping ADSR envelope",
+      "tags": ["Envelope generator", "Polyphonic"]
+    },
+    {
+      "slug": "Pegel",
+      "name": "Pegel",
+      "description": "4 VCAs mit Mischer / quad VCA and mixer",
+      "tags": ["VCA", "Mixer", "Polyphonic"]
+    }
+  ]
+}

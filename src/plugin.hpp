@@ -1,0 +1,12 @@
+#pragma once
+#include <rack.hpp>
+
+using namespace rack;
+
+extern Plugin* pluginInstance;
+
+extern Model* modelBlende;
+extern Model* modelTon;
+extern Model* modelSieb;
+extern Model* modelBogen;
+extern Model* modelPegel;
