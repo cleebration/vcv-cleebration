@@ -9,4 +9,8 @@ void init(Plugin* p) {
 	p->addModel(modelSieb);
 	p->addModel(modelBogen);
 	p->addModel(modelPegel);
+	p->addModel(modelTakt);
+	p->addModel(modelWelle);
+	p->addModel(modelSchritte);
+	p->addModel(modelLeiter);
 }

@@ -10,3 +10,7 @@ extern Model* modelTon;
 extern Model* modelSieb;
 extern Model* modelBogen;
 extern Model* modelPegel;
+extern Model* modelTakt;
+extern Model* modelWelle;
+extern Model* modelSchritte;
+extern Model* modelLeiter;

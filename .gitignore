@@ -4,3 +4,4 @@ dist/
 *.dylib
 *.dll
 tests/test_dsp
+tools/__pycache__/

@@ -1,5 +1,7 @@
 // Offline-Tests für den Klangkern. Bauen + starten: make -C tests
 #include "../src/dsp/clee_dsp.hpp"
+#include "../src/dsp/clee_zeit.hpp"
+#include <cstring>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -223,11 +225,290 @@ static void testPegel() {
 	CHECK(vcaGain(1.f, -3.f) == 0.f && vcaGain(1.f, 12.f) == 1.f, "CV begrenzt\n");
 }
 
+// ---------------------------------------------------------------- Stufe 2
+// Zählt steigende Flanken eines Takt-Ausgangs über `sec` Sekunden bei `bpm`
+static int taktEdges(float bpm, int mul, int div, float sec, float swing = 0.f) {
+	TaktCore t;
+	bool last = false;
+	int n = 0;
+	for (int i = 0; i < (int) (SR * sec); i++) {
+		bool g = t.gate(mul, div, swing);
+		if (g && !last) n++;
+		last = g;
+		t.advance(1.f / SR, bpm);
+	}
+	return n;
+}
+
+static void testTakt() {
+	std::printf("Takt\n");
+	// 120 BPM, 10 s = 20 Schläge (Flanke bei t = 0 zählt mit)
+	struct { int mul, div, soll; } f[] = {{1, 1, 20}, {2, 1, 40}, {3, 1, 60}, {16, 1, 320}, {1, 4, 5}, {1, 3, 7}, {1, 16, 2}, {1, 2, 10}};
+	for (auto& x : f) {
+		int n = taktEdges(120.f, x.mul, x.div, 10.f);
+		CHECK(n == x.soll, "×%d÷%d: %d Flanken statt %d\n", x.mul, x.div, n, x.soll);
+	}
+	// alle Verhältnisse aus der Tabelle laufen und liefern Flanken
+	for (int r = 0; r < RATIO_COUNT; r++) {
+		int n = taktEdges(120.f, RATIO_MUL[r], RATIO_DIV[r], 8.f);
+		int soll = 16 * RATIO_MUL[r] / RATIO_DIV[r] + (16 % RATIO_DIV[r] ? 1 : 0);
+		CHECK(n == soll || n == soll + 1, "Verhältnis %s: %d (≈%d)\n", RATIO_LABEL[r], n, soll);
+	}
+	// 50 % Gate-Länge ohne Swing
+	{
+		TaktCore t;
+		int hi = 0, all = (int) (SR * 4);
+		for (int i = 0; i < all; i++) {
+			hi += t.gate(1, 1, 0.f);
+			t.advance(1.f / SR, 120.f);
+		}
+		CHECK(std::fabs(hi / (float) all - 0.5f) < 0.002f, "Gate-Länge %.4f\n", hi / (float) all);
+	}
+	// Swing: zweite Achtel startet bei 62,5 % (Swing 0,5) bzw. 75 % (Swing 1) des Achtelpaars
+	for (float sw : {0.f, 0.5f, 1.f}) {
+		TaktCore t;
+		bool last = false;
+		std::vector<int> e;
+		for (int i = 0; i < (int) SR; i++) {
+			bool g = t.gate(2, 1, sw);
+			if (g && !last) e.push_back(i);
+			last = g;
+			t.advance(1.f / SR, 120.f);
+		}
+		// Paar = 1 Schlag = 0,5 s = 24000 Samples
+		float soll = (0.5f + 0.25f * sw) * 24000.f;
+		CHECK(e.size() >= 2 && std::abs((e[1] - e[0]) - soll) <= 2, "Swing %.1f: Abstand %d statt %.0f\n", sw, e.size() >= 2 ? e[1] - e[0] : -1, soll);
+		CHECK(e.size() == 4, "Swing %.1f: %d Achtel in 1 s\n", sw, (int) e.size());
+	}
+	// Kein Wegdriften: 5 Minuten bei 133 BPM, ÷16 fällt immer auf einen Schlag
+	{
+		TaktCore t;
+		bool l1 = false, l16 = false;
+		int n1 = 0, n16 = 0, misses = 0;
+		for (int i = 0; i < (int) (SR * 300); i++) {
+			bool g1 = t.gate(1, 1, 0.f), g16 = t.gate(1, 16, 0.f);
+			bool e1 = g1 && !l1, e16 = g16 && !l16;
+			n1 += e1;
+			n16 += e16;
+			if (e16 && !e1) misses++;
+			l1 = g1;
+			l16 = g16;
+			t.advance(1.f / SR, 133.f);
+		}
+		CHECK(std::abs(n1 - 665) <= 1, "5 min @133 BPM: %d Schläge\n", n1);
+		CHECK(misses == 0 && std::abs(n16 - 42) <= 1, "÷16 nicht auf dem Schlag: %d (Anzahl %d)\n", misses, n16);
+	}
+	// Reset: sofort Schlag 1 (Gate hoch)
+	{
+		TaktCore t;
+		for (int i = 0; i < 18000; i++) t.advance(1.f / SR, 120.f);  // 0,75 Schlag → Gate tief
+		CHECK(!t.gate(1, 1, 0.f), "vor Reset tief\n");
+		t.reset();
+		CHECK(t.gate(1, 1, 0.f) && t.gate(1, 16, 0.f), "nach Reset hoch\n");
+	}
+	// Externer Takt 150 BPM (alle 0,4 s, 5 ms Impuls): ×2 liefert 2 Flanken je Impuls, ÷2 eine je zwei
+	{
+		TaktCore t;
+		Schmitt tr;
+		bool l2 = false, lh = false;
+		int n2 = 0, nh = 0;
+		int per = (int) (SR * 0.4f);
+		for (int i = 0; i < per * 20; i++) {
+			float v = (i % per) < 240 ? 10.f : 0.f;
+			t.advanceExt(1.f / SR, tr.process(v));
+			bool g2 = t.gate(2, 1, 0.f), gh = t.gate(1, 2, 0.f);
+			if (i >= per * 2) {  // erst nach dem Einmessen zählen
+				n2 += g2 && !l2;
+				nh += gh && !lh;
+			}
+			l2 = g2;
+			lh = gh;
+		}
+		CHECK(std::fabs(t.extBpm() - 150.f) < 0.5f, "Ext-Tempo %.2f BPM\n", t.extBpm());
+		CHECK(n2 == 36, "Ext ×2: %d Flanken (18 Impulse)\n", n2);
+		CHECK(nh == 9, "Ext ÷2: %d Flanken\n", nh);
+	}
+}
+
+static void testWelle() {
+	std::printf("Welle\n");
+	for (float hz : {0.5f, 1.f, 7.f}) {
+		WelleCore w;
+		std::vector<float> s, all;
+		for (int i = 0; i < (int) (SR * 10); i++) {
+			w.process(hz, 1.f / SR);
+			s.push_back(w.sin);
+			all.push_back(w.tri);
+			all.push_back(w.saw);
+			all.push_back(w.sqr);
+			all.push_back(w.morph((i % 300) / 100.f));
+		}
+		int zc = risingZeroCrossings(s);
+		CHECK(std::abs(zc - (int) (hz * 10)) <= 1, "LFO %.1f Hz: %d Nulldurchgänge\n", hz, zc);
+		CHECK(finiteAll(all, 1.0001f), "LFO-Bereich %.1f Hz\n", hz);
+	}
+	{
+		WelleCore w;
+		w.process(3.f, 1.f / SR);
+		w.process(3.f, 1.f / SR);
+		CHECK(w.morph(0.f) == w.sin && w.morph(1.f) == w.tri && w.morph(3.f) == w.sqr, "Morph-Endpunkte\n");
+	}
+	// Extrem: 0 Hz und sehr schnell bleiben stabil
+	{
+		WelleCore w;
+		for (int i = 0; i < 1000; i++) w.process(0.f, 1.f / SR);
+		CHECK(w.phase == 0.f, "0 Hz steht\n");
+		for (int i = 0; i < 10000; i++) w.process(1e6f, 1.f / SR);
+		CHECK(w.phase >= 0.f && w.phase < 1.f, "sehr schnell begrenzt\n");
+	}
+	// Takt-Folger: Impulse alle 0,5 s → 2 Hz; bei ÷4 jede 4. Flanke Ausrichtung
+	{
+		TaktFolger f;
+		int aligns = 0, edges = 0;
+		int per = (int) (SR * 0.5f);
+		for (int i = 0; i < per * 12; i++) {
+			bool e = (i % per) == 0;
+			edges += e;
+			aligns += f.process(1.f / SR, e, 4);
+		}
+		CHECK(std::fabs(f.freq() - 2.f) < 0.01f, "Takt-Folger %.3f Hz\n", f.freq());
+		CHECK(edges == 12 && aligns == 3, "Ausrichtung ÷4: %d von %d\n", aligns, edges);
+	}
+}
+
+static std::vector<int> schritte(int len, int dir, int clocks) {
+	SchritteCore s;
+	std::vector<int> v;
+	for (int i = 0; i < clocks; i++) {
+		s.clock(len, dir);
+		v.push_back(s.shown(len, dir));
+	}
+	return v;
+}
+
+static void testSchritte() {
+	std::printf("Schritte\n");
+	{
+		SchritteCore s;
+		CHECK(s.shown(8, 0) == 0, "vor dem ersten Takt Schritt 1\n");
+		std::vector<int> ende;
+		std::vector<int> v;
+		for (int i = 0; i < 17; i++) {
+			ende.push_back(s.clock(8, SchritteCore::VOR));
+			v.push_back(s.shown(8, 0));
+		}
+		bool ok = true;
+		for (int i = 0; i < 17; i++) ok &= v[i] == i % 8;
+		CHECK(ok, "vorwärts 0..7\n");
+		CHECK(!ende[0] && !ende[7] && ende[8] && ende[16] && !ende[9], "ENDE beim Umlauf\n");
+	}
+	{
+		std::vector<int> v = schritte(5, SchritteCore::RUECK, 7);
+		int soll[] = {4, 3, 2, 1, 0, 4, 3};
+		CHECK(std::equal(v.begin(), v.end(), soll), "rückwärts\n");
+	}
+	{
+		std::vector<int> v = schritte(4, SchritteCore::PENDEL, 10);
+		int soll[] = {0, 1, 2, 3, 2, 1, 0, 1, 2, 3};
+		CHECK(std::equal(v.begin(), v.end(), soll), "pendeln\n");
+		std::vector<int> e = schritte(1, SchritteCore::PENDEL, 5);
+		CHECK(std::count(e.begin(), e.end(), 0) == 5, "pendeln Länge 1\n");
+	}
+	{
+		SchritteCore s;
+		int seen[8] = {};
+		int ende = 0;
+		bool inRange = true;
+		for (int i = 0; i < 1001; i++) {
+			ende += s.clock(5, SchritteCore::ZUFALL);
+			int k = s.shown(5, 3);
+			inRange &= k >= 0 && k < 5;
+			seen[k]++;
+		}
+		CHECK(inRange && seen[0] && seen[1] && seen[2] && seen[3] && seen[4], "zufällig im Bereich, alle Schritte\n");
+		CHECK(ende == 200, "zufällig: ENDE %d (soll 200)\n", ende);
+	}
+	// Länge mitten im Lauf kürzen
+	{
+		SchritteCore s;
+		for (int i = 0; i < 7; i++) s.clock(8, 0);  // Schritt 7 (Index 6)
+		CHECK(s.shown(3, 0) == 2, "kürzer: Anzeige begrenzt\n");
+		s.clock(3, 0);
+		CHECK(s.shown(3, 0) == 0, "kürzer: weiter bei 1\n");
+	}
+	// Reset: nächster Takt = Schritt 1
+	{
+		SchritteCore s;
+		for (int i = 0; i < 5; i++) s.clock(8, 0);
+		s.reset();
+		CHECK(s.shown(8, 0) == 0 && s.armed, "Reset zeigt Schritt 1\n");
+		s.clock(8, 0);
+		CHECK(s.shown(8, 0) == 0, "erster Takt nach Reset = Schritt 1\n");
+		s.clock(8, 0);
+		CHECK(s.shown(8, 0) == 1, "dann Schritt 2\n");
+	}
+	// Grenzwerte Länge
+	CHECK(schritte(0, 0, 3)[2] == 0 && schritte(99, 0, 9)[8] == 0, "Länge begrenzt 1..8\n");
+}
+
+static void testLeiter() {
+	std::printf("Leiter\n");
+	const float st = 1.f / 12.f;
+	uint16_t chrom = skalaAuf(0, 0);
+	CHECK(chrom == 0xFFF, "chromatisch\n");
+	CHECK(quantize(0.04f, chrom) == 0.f, "0,48 Halbton → C\n");
+	CHECK(std::fabs(quantize(0.05f, chrom) - st) < 1e-6f, "0,6 Halbton → C#\n");
+	CHECK(quantize(0.5f * st, chrom) == 0.f, "Gleichstand → tiefer\n");
+	uint16_t cdur = skalaAuf(1, 0);
+	CHECK(quantize(st, cdur) == 0.f, "C# in C-Dur → C (Gleichstand)\n");
+	CHECK(std::fabs(quantize(3 * st, cdur) - 2 * st) < 1e-6f, "D# → D\n");
+	CHECK(std::fabs(quantize(6.4f * st, cdur) - 7 * st) < 1e-6f, "F#+ → G\n");
+	CHECK(std::fabs(quantize(-st, cdur) + st) < 1e-6f, "H3 bleibt H3\n");
+	CHECK(std::fabs(quantize(-1.5f * st, cdur) + st) < 1e-6f, "unter C4 → H3\n");
+	uint16_t ddur = skalaAuf(1, 2);
+	CHECK((ddur & (1 << 6)) && (ddur & (1 << 1)) && !(ddur & (1 << 5)) && !(ddur & 1), "D-Dur: Fis, Cis, kein F, kein C\n");
+	CHECK(skalaAuf(5, 9) == skalaAuf(6, 6), "A-Dur-Pentatonik = Fis-Moll-Pentatonik\n");
+	CHECK(quantize(0.333f, 0) == 0.333f, "leere Maske: unverändert\n");
+	// Zufallseingänge: Ausgang immer erlaubt, auf Halbtonraster, nah am Eingang, stabil
+	std::mt19937 rng(7);
+	std::uniform_real_distribution<float> uni(-5.f, 5.f);
+	bool ok = true;
+	for (int sk = 0; sk < SKALA_COUNT; sk++)
+		for (int r = 0; r < 12; r++) {
+			uint16_t m = skalaAuf(sk, r);
+			ok &= __builtin_popcount(m) == __builtin_popcount(SKALA_MASK[sk]);
+			for (int i = 0; i < 300; i++) {
+				float x = uni(rng);
+				float q = quantize(x, m);
+				int n = (int) std::lround(q * 12.f);
+				int pc = ((n % 12) + 12) % 12;
+				ok &= (m >> pc) & 1;
+				ok &= std::fabs(q * 12.f - n) < 1e-3f;
+				ok &= std::fabs(q - x) <= 3.f * st + 1e-4f;
+				ok &= quantize(q, m) == q;
+			}
+		}
+	CHECK(ok, "Zufallseingänge in allen Skalen und Grundtönen\n");
+	char b[8];
+	noteName(0.f, b, 8);
+	CHECK(!std::strcmp(b, "C4"), "Name C4: %s\n", b);
+	noteName(9 * st, b, 8);
+	CHECK(!std::strcmp(b, "A4"), "Name A4: %s\n", b);
+	noteName(-st, b, 8);
+	CHECK(!std::strcmp(b, "H3"), "Name H3: %s\n", b);
+	noteName(1.f + 1e-4f, b, 8);
+	CHECK(!std::strcmp(b, "C5"), "Name C5: %s\n", b);
+}
+
 int main() {
 	testTon();
 	testSieb();
 	testBogen();
 	testPegel();
+	testTakt();
+	testWelle();
+	testSchritte();
+	testLeiter();
 	std::printf("%d Prüfungen, %d Fehler\n", checks, failures);
 	return failures ? 1 : 0;
 }

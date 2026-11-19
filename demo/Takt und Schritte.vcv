@@ -1,0 +1,455 @@
+{
+ "version": "2.6.4",
+ "zoom": 1.0,
+ "gridOffset": [
+  -1.0,
+  -0.2
+ ],
+ "modules": [
+  {
+   "id": 1,
+   "plugin": "Cleebration",
+   "model": "Takt",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 104.0
+    },
+    {
+     "id": 1,
+     "value": 0.35
+    },
+    {
+     "id": 2,
+     "value": 1.0
+    },
+    {
+     "id": 4,
+     "value": 7
+    },
+    {
+     "id": 5,
+     "value": 5
+    },
+    {
+     "id": 6,
+     "value": 3
+    },
+    {
+     "id": 7,
+     "value": 0
+    }
+   ],
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": 2,
+   "plugin": "Cleebration",
+   "model": "Schritte",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0.0
+    },
+    {
+     "id": 1,
+     "value": 0.25
+    },
+    {
+     "id": 2,
+     "value": 0.3
+    },
+    {
+     "id": 3,
+     "value": 0.125
+    },
+    {
+     "id": 4,
+     "value": 0.42
+    },
+    {
+     "id": 5,
+     "value": 0.3
+    },
+    {
+     "id": 6,
+     "value": 0.6
+    },
+    {
+     "id": 7,
+     "value": 0.21
+    },
+    {
+     "id": 8,
+     "value": 1
+    },
+    {
+     "id": 9,
+     "value": 1
+    },
+    {
+     "id": 10,
+     "value": 0
+    },
+    {
+     "id": 11,
+     "value": 1
+    },
+    {
+     "id": 12,
+     "value": 1
+    },
+    {
+     "id": 13,
+     "value": 0
+    },
+    {
+     "id": 14,
+     "value": 1
+    },
+    {
+     "id": 15,
+     "value": 1
+    },
+    {
+     "id": 16,
+     "value": 8
+    },
+    {
+     "id": 17,
+     "value": 0
+    },
+    {
+     "id": 18,
+     "value": 1
+    }
+   ],
+   "pos": [
+    10,
+    0
+   ]
+  },
+  {
+   "id": 3,
+   "plugin": "Cleebration",
+   "model": "Leiter",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 1.0
+    },
+    {
+     "id": 1,
+     "value": 0.0
+    },
+    {
+     "id": 2,
+     "value": 1.0
+    },
+    {
+     "id": 3,
+     "value": 0.0
+    },
+    {
+     "id": 4,
+     "value": 1.0
+    },
+    {
+     "id": 5,
+     "value": 0.0
+    },
+    {
+     "id": 6,
+     "value": 0.0
+    },
+    {
+     "id": 7,
+     "value": 1.0
+    },
+    {
+     "id": 8,
+     "value": 0.0
+    },
+    {
+     "id": 9,
+     "value": 1.0
+    },
+    {
+     "id": 10,
+     "value": 0.0
+    },
+    {
+     "id": 11,
+     "value": 0.0
+    },
+    {
+     "id": 12,
+     "value": 6
+    },
+    {
+     "id": 13,
+     "value": 9
+    }
+   ],
+   "pos": [
+    26,
+    0
+   ],
+   "data": {
+    "lastScale": 6,
+    "lastRoot": 9
+   }
+  },
+  {
+   "id": 4,
+   "plugin": "Cleebration",
+   "model": "Welle",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": -3.0
+    },
+    {
+     "id": 1,
+     "value": 0.0
+    },
+    {
+     "id": 2,
+     "value": 0.0
+    }
+   ],
+   "pos": [
+    34,
+    0
+   ]
+  },
+  {
+   "id": 5,
+   "plugin": "Cleebration",
+   "model": "Ton",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": -1.0
+    },
+    {
+     "id": 2,
+     "value": 1.6
+    },
+    {
+     "id": 6,
+     "value": 0.5
+    }
+   ],
+   "pos": [
+    44,
+    0
+   ]
+  },
+  {
+   "id": 6,
+   "plugin": "Cleebration",
+   "model": "Sieb",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0.38
+    },
+    {
+     "id": 1,
+     "value": 0.45
+    },
+    {
+     "id": 2,
+     "value": 0.25
+    },
+    {
+     "id": 3,
+     "value": 0.0
+    },
+    {
+     "id": 4,
+     "value": 0.4
+    }
+   ],
+   "pos": [
+    54,
+    0
+   ]
+  },
+  {
+   "id": 7,
+   "plugin": "Cleebration",
+   "model": "Bogen",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0.05
+    },
+    {
+     "id": 1,
+     "value": 0.35
+    },
+    {
+     "id": 2,
+     "value": 0.25
+    },
+    {
+     "id": 3,
+     "value": 0.35
+    }
+   ],
+   "pos": [
+    62,
+    0
+   ]
+  },
+  {
+   "id": 8,
+   "plugin": "Cleebration",
+   "model": "Pegel",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 1.0
+    },
+    {
+     "id": 4,
+     "value": 1.0
+    }
+   ],
+   "pos": [
+    68,
+    0
+   ]
+  },
+  {
+   "id": 9,
+   "plugin": "Core",
+   "model": "AudioInterface2",
+   "version": "2.6.4",
+   "params": [],
+   "pos": [
+    76,
+    0
+   ]
+  }
+ ],
+ "cables": [
+  {
+   "id": 1,
+   "outputModuleId": 1,
+   "outputId": 0,
+   "inputModuleId": 2,
+   "inputId": 0,
+   "color": "#5cc8b8"
+  },
+  {
+   "id": 2,
+   "outputModuleId": 1,
+   "outputId": 6,
+   "inputModuleId": 2,
+   "inputId": 1,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 3,
+   "outputModuleId": 1,
+   "outputId": 4,
+   "inputModuleId": 4,
+   "inputId": 2,
+   "color": "#5cc8b8"
+  },
+  {
+   "id": 4,
+   "outputModuleId": 2,
+   "outputId": 0,
+   "inputModuleId": 3,
+   "inputId": 0,
+   "color": "#e8e4dc"
+  },
+  {
+   "id": 5,
+   "outputModuleId": 3,
+   "outputId": 0,
+   "inputModuleId": 5,
+   "inputId": 0,
+   "color": "#e8e4dc"
+  },
+  {
+   "id": 6,
+   "outputModuleId": 3,
+   "outputId": 0,
+   "inputModuleId": 6,
+   "inputId": 1,
+   "color": "#e8e4dc"
+  },
+  {
+   "id": 7,
+   "outputModuleId": 2,
+   "outputId": 1,
+   "inputModuleId": 7,
+   "inputId": 0,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 8,
+   "outputModuleId": 4,
+   "outputId": 4,
+   "inputModuleId": 5,
+   "inputId": 4,
+   "color": "#5cc8b8"
+  },
+  {
+   "id": 9,
+   "outputModuleId": 5,
+   "outputId": 4,
+   "inputModuleId": 6,
+   "inputId": 0,
+   "color": "#f29e38"
+  },
+  {
+   "id": 10,
+   "outputModuleId": 7,
+   "outputId": 0,
+   "inputModuleId": 6,
+   "inputId": 2,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 11,
+   "outputModuleId": 7,
+   "outputId": 0,
+   "inputModuleId": 8,
+   "inputId": 4,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 12,
+   "outputModuleId": 6,
+   "outputId": 0,
+   "inputModuleId": 8,
+   "inputId": 0,
+   "color": "#f29e38"
+  },
+  {
+   "id": 13,
+   "outputModuleId": 8,
+   "outputId": 4,
+   "inputModuleId": 9,
+   "inputId": 0,
+   "color": "#f29e38"
+  }
+ ]
+}

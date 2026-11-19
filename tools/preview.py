@@ -26,22 +26,30 @@ COMP = {"big": "KnobGross.svg", "knob": "Knob.svg", "trim": "Trimmer.svg", "in":
 
 def module_image(name, spec):
     img = render(os.path.join(g.ROOT, "res", f"{name}.svg"))
+    fam = spec.get("family", "Stimme")
+    suf = g.FAMILY_SUFFIX[fam]
+    acc = g.FAMILY_ACCENT[fam].lstrip("#")
+    rgb = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
     for it in spec["items"]:
         art, _, x, y = it[:4]
         if art == "light":
             r = g.SIZE["light"] / 2 * PX
             from PIL import ImageDraw
             d = ImageDraw.Draw(img)
-            d.ellipse([x * PX - r, y * PX - r, x * PX + r, y * PX + r], fill=(242, 158, 56, 255))
+            d.ellipse([x * PX - r, y * PX - r, x * PX + r, y * PX + r], fill=rgb + (255,))
             continue
-        c = render(os.path.join(g.ROOT, "res", "components", COMP[art]))
+        fn = COMP[art]
+        if art in ("big", "knob", "button"):
+            fn = fn.replace(".svg", f"{suf}.svg")
+        c = render(os.path.join(g.ROOT, "res", "components", fn))
         img.alpha_composite(c, (int(x * PX - c.width / 2), int(y * PX - c.height / 2)))
     return img
 
 
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else "/tmp/preview.png"
-    ims = [module_image(n, s) for n, s in g.MODULES.items()]
+    only = sys.argv[2].split(",") if len(sys.argv) > 2 else None
+    ims = [module_image(n, s) for n, s in g.MODULES.items() if not only or n in only]
     W = sum(i.width for i in ims) + 12 * (len(ims) + 1)
     H = max(i.height for i in ims) + 24
     canvas = Image.new("RGBA", (W, H), (70, 70, 74, 255))

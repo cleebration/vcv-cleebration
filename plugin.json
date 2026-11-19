@@ -1,7 +1,7 @@
 {
   "slug": "Cleebration",
   "name": "cleebration",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "GPL-3.0-or-later",
   "brand": "cleebration",
   "author": "Christian Leeb",
@@ -17,31 +17,83 @@
       "slug": "Blende",
       "name": "Blende",
       "description": "Leerplatte 3 TE mit cleebration-Logo / blank panel",
-      "tags": ["Blank"]
+      "tags": [
+        "Blank"
+      ]
     },
     {
       "slug": "Ton",
       "name": "Ton",
       "description": "Oszillator mit Sinus, Dreieck, Säge, Rechteck und Form-Morph / morphing VCO",
-      "tags": ["VCO", "Polyphonic", "Hard sync"]
+      "tags": [
+        "VCO",
+        "Polyphonic",
+        "Hard sync"
+      ]
     },
     {
       "slug": "Sieb",
       "name": "Sieb",
       "description": "Filter: Tiefpass 24/12 dB, Bandpass, Hochpass mit Drive / multimode VCF",
-      "tags": ["VCF", "Polyphonic", "Distortion"]
+      "tags": [
+        "VCF",
+        "Polyphonic",
+        "Distortion"
+      ]
     },
     {
       "slug": "Bogen",
       "name": "Bogen",
       "description": "ADSR-Hüllkurve mit Schleife und Ende-Trigger / looping ADSR envelope",
-      "tags": ["Envelope generator", "Polyphonic"]
+      "tags": [
+        "Envelope generator",
+        "Polyphonic"
+      ]
     },
     {
       "slug": "Pegel",
       "name": "Pegel",
       "description": "4 VCAs mit Mischer / quad VCA and mixer",
-      "tags": ["VCA", "Mixer", "Polyphonic"]
+      "tags": [
+        "VCA",
+        "Mixer",
+        "Polyphonic"
+      ]
+    },
+    {
+      "slug": "Takt",
+      "name": "Takt",
+      "description": "Taktgeber mit Swing, 4 Teiler/Vielfach-Ausgängen, externem Takt / clock with swing, dividers/multipliers",
+      "tags": [
+        "Clock generator",
+        "Clock modulator"
+      ]
+    },
+    {
+      "slug": "Welle",
+      "name": "Welle",
+      "description": "LFO mit Form-Morph, Takt-Sync und 0–10 V / morphing LFO with clock sync",
+      "tags": [
+        "LFO",
+        "Polyphonic"
+      ]
+    },
+    {
+      "slug": "Schritte",
+      "name": "Schritte",
+      "description": "8-Schritt-Sequencer mit Gates, Länge, Richtung / 8-step sequencer",
+      "tags": [
+        "Sequencer"
+      ]
+    },
+    {
+      "slug": "Leiter",
+      "name": "Leiter",
+      "description": "Quantisierer mit Skalen und Grundton / scale quantizer",
+      "tags": [
+        "Quantizer",
+        "Polyphonic"
+      ]
     }
   ]
 }

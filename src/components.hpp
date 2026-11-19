@@ -69,4 +69,44 @@ struct Leuchte : app::ModuleLightWidget {
 	}
 };
 
+// ---------------------------------------------------------------- Familie „Zeit“ (Stufe 2, türkis)
+static const NVGcolor ACCENT_ZEIT = nvgRGB(0x5c, 0xc8, 0xb8);
+
+struct KnobGrossZ : KnobGross {
+	KnobGrossZ() { setSvg(Svg::load(asset::plugin(pluginInstance, "res/components/KnobGross_Zeit.svg"))); }
+};
+
+struct KnobZ : Knob {
+	KnobZ() { setSvg(Svg::load(asset::plugin(pluginInstance, "res/components/Knob_Zeit.svg"))); }
+};
+
+// Rastknopf für 4 Stellungen (±135°) in Türkis
+struct KnobModusZ : KnobZ {
+	KnobModusZ() {
+		minAngle = -0.75f * M_PI;
+		maxAngle = 0.75f * M_PI;
+	}
+};
+
+struct TasterZ : app::SvgSwitch {
+	TasterZ() {
+		momentary = false;
+		shadow->opacity = 0.f;
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/components/Taster0_Zeit.svg")));
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/components/Taster1_Zeit.svg")));
+	}
+};
+
+// Taster, der nur gedrückt gehalten aktiv ist (z. B. RESET)
+struct TasterKurzZ : TasterZ {
+	TasterKurzZ() { momentary = true; }
+};
+
+struct LeuchteZ : Leuchte {
+	LeuchteZ() {
+		baseColors.clear();
+		addBaseColor(ACCENT_ZEIT);
+	}
+};
+
 } // namespace clee
