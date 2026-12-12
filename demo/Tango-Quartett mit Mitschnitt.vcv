@@ -1,0 +1,685 @@
+{
+ "version": "2.6.4",
+ "zoom": 1.0,
+ "gridOffset": [
+  -1.0,
+  -0.2
+ ],
+ "modules": [
+  {
+   "id": 1,
+   "plugin": "Cleebration",
+   "model": "Takt",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 116.0
+    },
+    {
+     "id": 1,
+     "value": 0.0
+    },
+    {
+     "id": 2,
+     "value": 1.0
+    },
+    {
+     "id": 4,
+     "value": 9
+    },
+    {
+     "id": 5,
+     "value": 6
+    },
+    {
+     "id": 6,
+     "value": 3
+    },
+    {
+     "id": 7,
+     "value": 0
+    }
+   ],
+   "pos": [
+    0,
+    0
+   ]
+  },
+  {
+   "id": 2,
+   "plugin": "Cleebration",
+   "model": "Dirigent",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 2,
+     "value": 0
+    },
+    {
+     "id": 3,
+     "value": 0
+    },
+    {
+     "id": 4,
+     "value": 9
+    },
+    {
+     "id": 5,
+     "value": 1
+    },
+    {
+     "id": 6,
+     "value": 1
+    },
+    {
+     "id": 7,
+     "value": 0
+    }
+   ],
+   "pos": [
+    10,
+    0
+   ]
+  },
+  {
+   "id": 3,
+   "plugin": "Cleebration",
+   "model": "Tango",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0
+    },
+    {
+     "id": 1,
+     "value": 0.25
+    }
+   ],
+   "pos": [
+    22,
+    0
+   ]
+  },
+  {
+   "id": 4,
+   "plugin": "Cleebration",
+   "model": "Zufall",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0.85
+    },
+    {
+     "id": 1,
+     "value": 0.3
+    },
+    {
+     "id": 2,
+     "value": 0.0
+    },
+    {
+     "id": 3,
+     "value": 8
+    },
+    {
+     "id": 4,
+     "value": 2
+    },
+    {
+     "id": 5,
+     "value": 3
+    },
+    {
+     "id": 6,
+     "value": 9
+    }
+   ],
+   "pos": [
+    32,
+    0
+   ]
+  },
+  {
+   "id": 5,
+   "plugin": "Cleebration",
+   "model": "Akkord",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 1
+    },
+    {
+     "id": 1,
+     "value": 1
+    },
+    {
+     "id": 2,
+     "value": 1
+    },
+    {
+     "id": 3,
+     "value": 0
+    },
+    {
+     "id": 4,
+     "value": 1
+    },
+    {
+     "id": 5,
+     "value": 1
+    },
+    {
+     "id": 6,
+     "value": 9
+    }
+   ],
+   "pos": [
+    44,
+    0
+   ]
+  },
+  {
+   "id": 15,
+   "plugin": "Core",
+   "model": "Notes",
+   "version": "2.6.4",
+   "params": [],
+   "pos": [
+    54,
+    0
+   ],
+   "data": {
+    "text": "TANGO-QUARTETT MIT MITSCHNITT\n\nDrück START am Dirigenten.\n\nDas Stück wird automatisch als WAV aufgenommen (Mitschnitt, 4 s Ausklang) und landet im Mitschnitt-Ordner (Rechtsklick auf Mitschnitt).\n\nDie Brücke zeigt als Stimmgerät, welchen Ton die Melodie gerade spielt."
+   }
+  },
+  {
+   "id": 6,
+   "plugin": "Cleebration",
+   "model": "Balg",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0
+    },
+    {
+     "id": 1,
+     "value": 0.85
+    },
+    {
+     "id": 2,
+     "value": 0.6
+    },
+    {
+     "id": 3,
+     "value": -1
+    },
+    {
+     "id": 4,
+     "value": 0.0
+    },
+    {
+     "id": 5,
+     "value": 0.3
+    },
+    {
+     "id": 6,
+     "value": 0.5
+    }
+   ],
+   "pos": [
+    0,
+    1
+   ]
+  },
+  {
+   "id": 7,
+   "plugin": "Cleebration",
+   "model": "Balg",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 1
+    },
+    {
+     "id": 1,
+     "value": 0.7
+    },
+    {
+     "id": 2,
+     "value": 0.4
+    },
+    {
+     "id": 3,
+     "value": 0
+    },
+    {
+     "id": 4,
+     "value": 0.0
+    },
+    {
+     "id": 5,
+     "value": 0.15
+    },
+    {
+     "id": 6,
+     "value": 0.6
+    }
+   ],
+   "pos": [
+    12,
+    1
+   ]
+  },
+  {
+   "id": 8,
+   "plugin": "Cleebration",
+   "model": "Saite",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0.35
+    },
+    {
+     "id": 1,
+     "value": 0.35
+    },
+    {
+     "id": 2,
+     "value": -3
+    },
+    {
+     "id": 3,
+     "value": 0.18
+    },
+    {
+     "id": 4,
+     "value": 0.6
+    },
+    {
+     "id": 5,
+     "value": 0.0
+    }
+   ],
+   "pos": [
+    24,
+    1
+   ]
+  },
+  {
+   "id": 13,
+   "plugin": "Cleebration",
+   "model": "Pegel",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0.85
+    },
+    {
+     "id": 1,
+     "value": 0.75
+    },
+    {
+     "id": 2,
+     "value": 1.0
+    },
+    {
+     "id": 4,
+     "value": 1.0
+    }
+   ],
+   "pos": [
+    34,
+    1
+   ]
+  },
+  {
+   "id": 9,
+   "plugin": "Cleebration",
+   "model": "Echo",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0.4444444444444444
+    },
+    {
+     "id": 1,
+     "value": 0.3
+    },
+    {
+     "id": 2,
+     "value": 0.4
+    },
+    {
+     "id": 3,
+     "value": 0.18
+    },
+    {
+     "id": 4,
+     "value": 1.0
+    }
+   ],
+   "pos": [
+    42,
+    1
+   ]
+  },
+  {
+   "id": 10,
+   "plugin": "Cleebration",
+   "model": "Raum",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 0.6
+    },
+    {
+     "id": 1,
+     "value": 0.5
+    },
+    {
+     "id": 2,
+     "value": 0.45
+    },
+    {
+     "id": 3,
+     "value": 0.1
+    },
+    {
+     "id": 4,
+     "value": 1.0
+    },
+    {
+     "id": 5,
+     "value": 0.25
+    }
+   ],
+   "pos": [
+    50,
+    1
+   ]
+  },
+  {
+   "id": 14,
+   "plugin": "Core",
+   "model": "AudioInterface2",
+   "version": "2.6.4",
+   "params": [],
+   "pos": [
+    70,
+    1
+   ]
+  },
+  {
+   "id": 16,
+   "plugin": "Cleebration",
+   "model": "Mitschnitt",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": 4.0
+    },
+    {
+     "id": 1,
+     "value": 1.0
+    }
+   ],
+   "pos": [
+    60,
+    1
+   ]
+  },
+  {
+   "id": 17,
+   "plugin": "Cleebration",
+   "model": "Bruecke",
+   "version": "2.0.0",
+   "params": [
+    {
+     "id": 0,
+     "value": -40.0
+    },
+    {
+     "id": 1,
+     "value": 440.0
+    },
+    {
+     "id": 2,
+     "value": 0.0
+    }
+   ],
+   "pos": [
+    64,
+    0
+   ]
+  }
+ ],
+ "cables": [
+  {
+   "id": 1,
+   "outputModuleId": 1,
+   "outputId": 0,
+   "inputModuleId": 2,
+   "inputId": 0,
+   "color": "#c79bf2"
+  },
+  {
+   "id": 2,
+   "outputModuleId": 1,
+   "outputId": 4,
+   "inputModuleId": 9,
+   "inputId": 2,
+   "color": "#ef8a6d"
+  },
+  {
+   "id": 3,
+   "outputModuleId": 2,
+   "outputId": 0,
+   "inputModuleId": 3,
+   "inputId": 0,
+   "color": "#c79bf2"
+  },
+  {
+   "id": 4,
+   "outputModuleId": 2,
+   "outputId": 0,
+   "inputModuleId": 4,
+   "inputId": 0,
+   "color": "#c79bf2"
+  },
+  {
+   "id": 5,
+   "outputModuleId": 2,
+   "outputId": 2,
+   "inputModuleId": 3,
+   "inputId": 1,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 6,
+   "outputModuleId": 2,
+   "outputId": 2,
+   "inputModuleId": 4,
+   "inputId": 1,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 7,
+   "outputModuleId": 2,
+   "outputId": 5,
+   "inputModuleId": 5,
+   "inputId": 0,
+   "color": "#e8e4dc"
+  },
+  {
+   "id": 8,
+   "outputModuleId": 2,
+   "outputId": 5,
+   "inputModuleId": 8,
+   "inputId": 0,
+   "color": "#e8e4dc"
+  },
+  {
+   "id": 9,
+   "outputModuleId": 2,
+   "outputId": 6,
+   "inputModuleId": 5,
+   "inputId": 3,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 10,
+   "outputModuleId": 2,
+   "outputId": 9,
+   "inputModuleId": 4,
+   "inputId": 5,
+   "color": "#c79bf2"
+  },
+  {
+   "id": 11,
+   "outputModuleId": 4,
+   "outputId": 0,
+   "inputModuleId": 6,
+   "inputId": 0,
+   "color": "#e8e4dc"
+  },
+  {
+   "id": 12,
+   "outputModuleId": 4,
+   "outputId": 1,
+   "inputModuleId": 6,
+   "inputId": 1,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 13,
+   "outputModuleId": 5,
+   "outputId": 4,
+   "inputModuleId": 7,
+   "inputId": 0,
+   "color": "#e8e4dc"
+  },
+  {
+   "id": 14,
+   "outputModuleId": 3,
+   "outputId": 2,
+   "inputModuleId": 7,
+   "inputId": 1,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 15,
+   "outputModuleId": 3,
+   "outputId": 0,
+   "inputModuleId": 8,
+   "inputId": 1,
+   "color": "#8f8b83"
+  },
+  {
+   "id": 16,
+   "outputModuleId": 6,
+   "outputId": 0,
+   "inputModuleId": 13,
+   "inputId": 0,
+   "color": "#ef8a6d"
+  },
+  {
+   "id": 17,
+   "outputModuleId": 7,
+   "outputId": 0,
+   "inputModuleId": 13,
+   "inputId": 1,
+   "color": "#ef8a6d"
+  },
+  {
+   "id": 18,
+   "outputModuleId": 8,
+   "outputId": 0,
+   "inputModuleId": 13,
+   "inputId": 2,
+   "color": "#ef8a6d"
+  },
+  {
+   "id": 19,
+   "outputModuleId": 13,
+   "outputId": 4,
+   "inputModuleId": 9,
+   "inputId": 0,
+   "color": "#f29e38"
+  },
+  {
+   "id": 20,
+   "outputModuleId": 9,
+   "outputId": 0,
+   "inputModuleId": 10,
+   "inputId": 0,
+   "color": "#ef8a6d"
+  },
+  {
+   "id": 21,
+   "outputModuleId": 9,
+   "outputId": 1,
+   "inputModuleId": 10,
+   "inputId": 1,
+   "color": "#ef8a6d"
+  },
+  {
+   "id": 22,
+   "outputModuleId": 10,
+   "outputId": 0,
+   "inputModuleId": 14,
+   "inputId": 0,
+   "color": "#f29e38"
+  },
+  {
+   "id": 23,
+   "outputModuleId": 10,
+   "outputId": 1,
+   "inputModuleId": 14,
+   "inputId": 1,
+   "color": "#f29e38"
+  },
+  {
+   "id": 24,
+   "outputModuleId": 10,
+   "outputId": 0,
+   "inputModuleId": 16,
+   "inputId": 0,
+   "color": "#6fa8f2"
+  },
+  {
+   "id": 25,
+   "outputModuleId": 10,
+   "outputId": 1,
+   "inputModuleId": 16,
+   "inputId": 1,
+   "color": "#6fa8f2"
+  },
+  {
+   "id": 26,
+   "outputModuleId": 2,
+   "outputId": 1,
+   "inputModuleId": 16,
+   "inputId": 2,
+   "color": "#6fa8f2"
+  },
+  {
+   "id": 27,
+   "outputModuleId": 6,
+   "outputId": 0,
+   "inputModuleId": 17,
+   "inputId": 0,
+   "color": "#6fa8f2"
+  }
+ ]
+}

@@ -4,6 +4,7 @@
   Takt und Schritte.vcv – Stufe 2: spielt nach dem Laden von selbst (Takt → Schritte → Leiter → Stimme)
   Ein Trigger – ein Stück.vcv – Stufe 3: START am Dirigenten spielt ein ganzes Tango-Stück und hört von selbst auf
   Tango-Quartett.vcv – Stufe 4: wie Stufe 3, mit zwei Bandoneons (Balg), Kontrabass (Saite), Echo und Raum
+  Tango-Quartett mit Mitschnitt.vcv – Stufe 5: nimmt das Stück automatisch als WAV auf; Brücke als Stimmgerät
 Rack 2 lädt .vcv-Dateien, die mit '{' beginnen, direkt als patch.json."""
 import json
 import os
@@ -246,3 +247,30 @@ c4 = [
     (10, 1, 14, 1, ORANGE),  # Raum R → Audio rechts
 ]
 write("Tango-Quartett.vcv", m4, c4)
+
+# ---------------------------------------------------------------- Stufe 5: Tango-Quartett mit Mitschnitt
+# Wie Stufe 4, dazu Mitschnitt (startet mit START am Dirigenten, hört 4 s nach dem Schluss auf) und Brücke als
+# Stimmgerät an der Melodie. Mitschnitt-Ordner: Umgebungsvariable MITSCHNITT_ORDNER (sonst Rack-Standard).
+MITSCHNITT = {"TAIL": 0, "GAIN": 1, "REC": 2}
+BRUECKE = {"THRESH": 0, "A4": 1, "AUTO": 2}
+import copy
+m5 = copy.deepcopy(m4)
+for m in m5:
+    if m["id"] == 14:
+        m["pos"] = [70, 1]
+    if m["id"] == 15:
+        m["data"] = {"text": "TANGO-QUARTETT MIT MITSCHNITT\n\nDrück START am Dirigenten.\n\nDas Stück wird automatisch als WAV "
+                             "aufgenommen (Mitschnitt, 4 s Ausklang) und landet im Mitschnitt-Ordner (Rechtsklick auf Mitschnitt).\n\n"
+                             "Die Brücke zeigt als Stimmgerät, welchen Ton die Melodie gerade spielt."}
+m5.append(at(mod(16, "Cleebration", "Mitschnitt", 0, {MITSCHNITT["TAIL"]: 4.0, MITSCHNITT["GAIN"]: 1.0}), 60, 1))
+m5.append(at(mod(17, "Cleebration", "Bruecke", 0, {BRUECKE["THRESH"]: -40.0, BRUECKE["A4"]: 440.0, BRUECKE["AUTO"]: 0.0}), 64, 0))
+if os.environ.get("MITSCHNITT_ORDNER"):
+    m5[-2]["data"] = {"ordner": os.environ["MITSCHNITT_ORDNER"]}
+BLAU = "#6fa8f2"
+c5 = c4 + [
+    (10, 0, 16, 0, BLAU),   # Raum L → Mitschnitt L
+    (10, 1, 16, 1, BLAU),   # Raum R → Mitschnitt R
+    (2, 1, 16, 2, BLAU),    # Dirigent LÄUFT → Mitschnitt START (Gate: Aufnahme solange das Stück läuft)
+    (6, 0, 17, 0, BLAU),    # Balg (Melodie) → Brücke AUDIO (Stimmgerät)
+]
+write("Tango-Quartett mit Mitschnitt.vcv", m5, c5)

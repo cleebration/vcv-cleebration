@@ -22,3 +22,5 @@ extern Model* modelBalg;
 extern Model* modelSaite;
 extern Model* modelEcho;
 extern Model* modelRaum;
+extern Model* modelMitschnitt;
+extern Model* modelBruecke;

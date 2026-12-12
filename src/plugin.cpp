@@ -21,4 +21,6 @@ void init(Plugin* p) {
 	p->addModel(modelSaite);
 	p->addModel(modelEcho);
 	p->addModel(modelRaum);
+	p->addModel(modelMitschnitt);
+	p->addModel(modelBruecke);
 }

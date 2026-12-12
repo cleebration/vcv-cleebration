@@ -22,10 +22,10 @@ HP = 5.08
 STEP_X = [7.74, 17.14, 26.54, 35.94, 45.34, 54.74, 64.14, 73.54]  # Schritte: 8 Spalten, 9,4 mm Abstand
 H = 128.5
 
-# Farben (cleebration Rack). Akzentfarbe je Familie: Stimme (Stufe 1) orange, Zeit (Stufe 2) türkis, Werk (Stufe 3) flieder, Klang (Stufe 4) koralle
-FAMILY_ACCENT = {"Stimme": "#f29e38", "Zeit": "#5cc8b8", "Werk": "#c79bf2", "Klang": "#ef8a6d"}
+# Farben (cleebration Rack). Akzentfarbe je Familie: Stimme (Stufe 1) orange, Zeit (Stufe 2) türkis, Werk (Stufe 3) flieder, Klang (Stufe 4) koralle, Brücke (Stufe 5) blau
+FAMILY_ACCENT = {"Stimme": "#f29e38", "Zeit": "#5cc8b8", "Werk": "#c79bf2", "Klang": "#ef8a6d", "Brücke": "#6fa8f2"}
 # Dateiendung der Bauteil-Grafiken je Familie ("" = Standard/Stimme)
-FAMILY_SUFFIX = {"Stimme": "", "Zeit": "_Zeit", "Werk": "_Werk", "Klang": "_Klang"}
+FAMILY_SUFFIX = {"Stimme": "", "Zeit": "_Zeit", "Werk": "_Werk", "Klang": "_Klang", "Brücke": "_Bruecke"}
 BG = "#1f2027"
 BAND = "#272932"
 TEXT = "#e8e4dc"
@@ -34,7 +34,7 @@ ACCENT = "#f29e38"
 OUTBOX = "#34363f"
 
 # Bauteilgrößen (Durchmesser in mm) – müssen zu res/components passen
-SIZE = {"big": 11.0, "knob": 7.6, "trim": 6.0, "in": 8.0, "out": 8.0, "button": 6.0, "light": 2.2}
+SIZE = {"big": 11.0, "knob": 7.6, "trim": 6.0, "in": 8.0, "out": 8.0, "button": 6.0, "light": 2.2, "display": 0.0}
 
 
 class Font:
@@ -441,6 +441,49 @@ MODULES = {
             ("out", "R", 42.4, 98.0, "AUS R"),
         ],
     },
+    # ------------------------------------------------------------ Stufe 5 – Familie „Brücke“
+    "Mitschnitt": {
+        "hp": 10,
+        "title": "MITSCHNITT",
+        "family": "Brücke",
+        "items": [
+            ("display", "STATUS", 25.4, 24.5, "", (44.0, 11.0)),
+            ("big", "TAIL", 14.0, 44.0, "AUSKLANG"),
+            ("big", "GAIN", 36.8, 44.0, "PEGEL"),
+            ("button", "REC", 10.0, 62.0, "AUFNAHME"),
+            ("light", "REC", 16.4, 62.0, ""),
+            ("light", "CLIP", 36.8, 62.0, ""),
+            ("in", "L", 8.4, 82.0, "EIN L"),
+            ("in", "R", 19.7, 82.0, "EIN R"),
+            ("in", "START", 31.1, 82.0, "START"),
+            ("in", "STOP", 42.4, 82.0, "STOPP"),
+            ("out", "REC", 31.1, 104.0, "LÄUFT"),
+            ("out", "DONE", 42.4, 104.0, "FERTIG"),
+        ],
+        "texts": [("ÜBERSTEUERT", 36.8, 58.4)],
+    },
+    "Bruecke": {
+        "hp": 10,
+        "title": "BRÜCKE",
+        "family": "Brücke",
+        "items": [
+            ("display", "TUNER", 25.4, 24.5, "", (44.0, 11.0)),
+            ("big", "THRESH", 14.0, 44.0, "SCHWELLE"),
+            ("big", "A4", 36.8, 44.0, "STIMMTON"),
+            ("button", "AUTO", 10.0, 62.0, "AUTO"),
+            ("light", "FLAT", 27.0, 62.0, ""),
+            ("light", "OK", 33.0, 62.0, ""),
+            ("light", "SHARP", 39.0, 62.0, ""),
+            ("in", "AUDIO", 8.4, 82.0, "AUDIO"),
+            ("in", "VOCT", 19.7, 82.0, "V/OKT"),
+            ("out", "PITCH", 31.1, 82.0, "TON"),
+            ("out", "GATE", 42.4, 82.0, "GATE"),
+            ("out", "ENV", 8.4, 104.0, "HÜLLE"),
+            ("out", "VOCT", 31.1, 104.0, "V/OKT"),
+            ("out", "CORR", 42.4, 104.0, "KORR."),
+        ],
+        "texts": [("TIEF", 27.0, 58.6), ("OK", 33.0, 58.6), ("HOCH", 39.0, 58.6)],
+    },
 }
 
 MODE_LABELS = ["TP24", "TP12", "BP", "HP"]
@@ -478,6 +521,12 @@ def panel_svg(name, spec):
         art, _, x, y, label = it[:5]
         extra = it[5] if len(it) > 5 else None
         r = SIZE[art] / 2
+        if art == "display":
+            # Textanzeige: dunkles Feld, Text zeichnet das Modul
+            dw, dh = extra
+            el.append(f'<rect x="{x-dw/2:.2f}" y="{y-dh/2:.2f}" width="{dw:.2f}" height="{dh:.2f}" rx="1.2" fill="#0b0c10" '
+                      f'stroke="{acc}" stroke-opacity="0.35" stroke-width="0.25"/>')
+            continue
         if extra == "keyB":
             # schwarze Taste: dunkler Rahmen hinter dem Taster
             el.append(f'<rect x="{x-r-0.7:.2f}" y="{y-r-0.7:.2f}" width="{2*r+1.4:.2f}" height="{2*r+1.4:.2f}" rx="1.6" fill="#0d0e12"/>')
@@ -532,6 +581,10 @@ def layout_hpp(name, spec):
     seen = set()
     for it in spec["items"]:
         art, key, x, y = it[:4]
+        if art == "display":
+            lines.append(f"static const P {key}_DISPLAY = {{{x:.2f}f, {y:.2f}f}};")
+            lines.append(f"static const P {key}_DISPLAY_SIZE = {{{it[5][0]:.2f}f, {it[5][1]:.2f}f}};")
+            continue
         cname = f"{key}_{'LIGHT' if art == 'light' else {'in': 'IN', 'out': 'OUT'}.get(art, 'PARAM')}"
         if cname in seen:
             continue

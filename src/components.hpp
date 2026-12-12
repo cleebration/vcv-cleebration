@@ -160,4 +160,53 @@ struct TasterK : app::SvgSwitch {
 	}
 };
 
+// ---------------------------------------------------------------- Familie „Brücke“ (Stufe 5, blau)
+static const NVGcolor ACCENT_BRUECKE = nvgRGB(0x6f, 0xa8, 0xf2);
+
+struct KnobGrossB : KnobGross {
+	KnobGrossB() { setSvg(Svg::load(asset::plugin(pluginInstance, "res/components/KnobGross_Bruecke.svg"))); }
+};
+
+struct TasterB : app::SvgSwitch {
+	TasterB() {
+		momentary = false;
+		shadow->opacity = 0.f;
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/components/Taster0_Bruecke.svg")));
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/components/Taster1_Bruecke.svg")));
+	}
+};
+
+struct TasterKurzB : TasterB {
+	TasterKurzB() { momentary = true; }
+};
+
+struct LeuchteB : Leuchte {
+	LeuchteB() {
+		baseColors.clear();
+		addBaseColor(ACCENT_BRUECKE);
+	}
+};
+
+// Zweizeilige Textanzeige (leuchtet auch bei abgedunkeltem Raum). zeile(0) groß, zeile(1) klein.
+struct Anzeige : widget::Widget {
+	std::function<std::string(int)> zeile;
+	NVGcolor farbe = ACCENT_BRUECKE;
+
+	void drawLayer(const DrawArgs& args, int layer) override {
+		if (layer == 1 && zeile) {
+			std::shared_ptr<window::Font> font = APP->window->loadFont(asset::system("res/fonts/ShareTechMono-Regular.ttf"));
+			if (font && font->handle >= 0) {
+				nvgFontFaceId(args.vg, font->handle);
+				nvgFillColor(args.vg, farbe);
+				nvgTextAlign(args.vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
+				nvgFontSize(args.vg, 14.f);
+				nvgText(args.vg, 6.f, box.size.y * 0.34f, zeile(0).c_str(), NULL);
+				nvgFontSize(args.vg, 10.f);
+				nvgText(args.vg, 6.f, box.size.y * 0.74f, zeile(1).c_str(), NULL);
+			}
+		}
+		Widget::drawLayer(args, layer);
+	}
+};
+
 } // namespace clee

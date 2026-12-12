@@ -1,7 +1,7 @@
 {
   "slug": "Cleebration",
   "name": "cleebration",
-  "version": "2.3.0",
+  "version": "2.4.0",
   "license": "GPL-3.0-or-later",
   "brand": "cleebration",
   "author": "Christian Leeb",
@@ -168,6 +168,26 @@
         "Reverb",
         "Stereo",
         "Effect"
+      ]
+    },
+    {
+      "slug": "Mitschnitt",
+      "name": "Mitschnitt",
+      "description": "WAV-Aufnahme mit Start/Stopp/Gate und Ausklang / WAV recorder with gate and tail",
+      "tags": [
+        "Recording",
+        "Stereo",
+        "Utility"
+      ]
+    },
+    {
+      "slug": "Bruecke",
+      "name": "Brücke",
+      "description": "Hardware ↔ Rack: Stimmgerät, Tonhöhe/Gate/Hülle aus Audio, Auto-Stimmen / tuner, pitch tracker, auto-tune for CV hardware",
+      "tags": [
+        "Tuner",
+        "Utility",
+        "Envelope follower"
       ]
     }
   ]

@@ -26,8 +26,10 @@ Module für [VCV Rack 2](https://vcvrack.com) im cleebration-Look. Lizenz: GPL-3
 | **Saite** | 10 | Gezupfte/gestrichene Saite (Karplus-Strong) als Kontrabass: ZUPFEN + STÄRKE, BOGEN, DAUER, HELLIGKEIT, ANSCHLAG, KÖRPER, OKTAVE; polyfon |
 | **Echo** | 8 | Stereo-Echo 1 ms–2 s, WIEDERHOLUNGEN, FARBE, MISCHUNG, PING-PONG; TAKT-Eingang → Notenwerte (1/16 … 1/1) |
 | **Raum** | 10 | Stereo-Hall: GRÖSSE, NACHHALL 0,3–20 s, DÄMPFUNG, VORZEIT 0–200 ms, BREITE, MISCHUNG |
+| **Mitschnitt** | 10 | WAV-Aufnahme (24 Bit, Stereo): START (Trigger, oder Gate = solange hoch), STOPP, Taster AUFNAHME, AUSKLANG 0–20 s, PEGEL, ÜBERSTEUERT-Leuchte, Ausgänge LÄUFT/FERTIG; Ordner per Rechtsklick |
+| **Brücke** | 10 | Hardware ↔ Rack: Stimmgerät (Note, Cent, Hz; TIEF/OK/HOCH), TON (1 V/Okt), GATE, HÜLLE aus Audio; STIMMTON 415–466 Hz; AUTO stimmt CV-Hardware nach (V/OKT hinein → V/OKT + KORR. hinaus) |
 
-Familien und Farben: **Stimme** (Ton, Sieb, Bogen, Pegel) orange · **Zeit** (Takt, Welle, Schritte, Leiter) türkis · **Werk** (Tango, Zufall, Akkord, Dirigent) flieder · **Klang** (Balg, Saite, Echo, Raum) koralle.
+Familien und Farben: **Stimme** (Ton, Sieb, Bogen, Pegel) orange · **Zeit** (Takt, Welle, Schritte, Leiter) türkis · **Werk** (Tango, Zufall, Akkord, Dirigent) flieder · **Klang** (Balg, Saite, Echo, Raum) koralle · **Brücke** (Mitschnitt, Brücke) blau.
 
 Spannungen nach VCV-Norm: Audio ±5 V, Hüllkurven 0–10 V, Tonhöhe 1 V/Oktave (0 V = C4).
 
@@ -36,6 +38,7 @@ Spannungen nach VCV-Norm: Audio ±5 V, Hüllkurven 0–10 V, Tonhöhe 1 V/Oktave
 - `demo/Takt und Schritte.vcv` – spielt nach dem Laden von selbst: Takt (104 BPM, Achtel mit Swing) → Schritte → Leiter (A-Moll-Pentatonik) → Ton → Sieb → Pegel; Welle folgt dem Takt und färbt den Klang.
 - `demo/Ein Trigger – ein Stück.vcv` – START am Dirigenten spielt ein Tango-Stück in a-Moll (A A B A, 2 Durchläufe, ca. 66 s) mit Melodie (Zufall), Akkorden (Akkord) und Bass und hört von selbst auf.
 - `demo/Tango-Quartett.vcv` – wie „Ein Trigger – ein Stück“, gespielt von zwei Bandoneons (Balg), Kontrabass (Saite), mit Echo und Raum.
+- `demo/Tango-Quartett mit Mitschnitt.vcv` – wie oben; START am Dirigenten nimmt das ganze Stück automatisch als WAV auf (Mitschnitt), die Brücke zeigt als Stimmgerät den Melodieton.
 - Hörprobe ohne Rack: `g++ -std=c++11 -O2 -o /tmp/render tools/render_demo.cpp && /tmp/render probe.wav 32` (gleiche Klangkerne); Stufe 3: `tools/render_stueck.cpp`, Stufe 4: `tools/render_quartett.cpp`.
 
 ## Bauen

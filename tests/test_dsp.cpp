@@ -3,6 +3,7 @@
 #include "../src/dsp/clee_zeit.hpp"
 #include "../src/dsp/clee_werk.hpp"
 #include "../src/dsp/clee_klang.hpp"
+#include "../src/dsp/clee_bruecke.hpp"
 #include <cstring>
 #include <string>
 #include <cstdio>
@@ -995,6 +996,131 @@ static void testRaum() {
 	}
 }
 
+// ---------------------------------------------------------------- Stufe 5
+static void testMitschnitt() {
+	std::printf("Mitschnitt\n");
+	// WAV schreiben und zurücklesen
+	{
+		const char* pfad = "/tmp/clee_test.wav";
+		WavSchreiber w;
+		CHECK(w.oeffnen(pfad, 48000.f, 2), "WAV öffnen\n");
+		std::vector<float> blk(2 * 480);
+		for (int b = 0; b < 100; b++) {
+			for (int i = 0; i < 480; i++) {
+				float t = (b * 480 + i) / 48000.f;
+				blk[2 * i] = 0.5f * std::sin(2 * PI_F * 440.f * t);
+				blk[2 * i + 1] = -0.25f;
+			}
+			w.schreiben(blk.data(), 480);
+		}
+		w.schliessen();
+		FILE* f = std::fopen(pfad, "rb");
+		unsigned char h[44];
+		size_t n = f ? std::fread(h, 1, 44, f) : 0;
+		auto rd32 = [&](int o) { return (uint32_t) h[o] | (h[o + 1] << 8) | (h[o + 2] << 16) | ((uint32_t) h[o + 3] << 24); };
+		auto rd16 = [&](int o) { return (uint16_t) (h[o] | (h[o + 1] << 8)); };
+		CHECK(n == 44 && !std::memcmp(h, "RIFF", 4) && !std::memcmp(h + 8, "WAVEfmt ", 8) && !std::memcmp(h + 36, "data", 4), "WAV-Kopf\n");
+		CHECK(rd16(22) == 2 && rd32(24) == 48000 && rd16(34) == 24 && rd16(32) == 6, "WAV-Format 2 Kanäle, 48 kHz, 24 Bit\n");
+		CHECK(rd32(40) == 48000u * 6 && rd32(4) == 36 + 48000u * 6, "WAV-Längen\n");
+		// Sample 1 rechts = -0,25
+		unsigned char s[6];
+		std::fseek(f, 44 + 6, SEEK_SET);
+		CHECK(std::fread(s, 1, 6, f) == 6, "WAV lesen\n");
+		int32_t r = (int32_t) ((s[3] | (s[4] << 8) | (s[5] << 16)) << 8) >> 8;
+		CHECK(std::abs(r - (-2097152)) <= 1, "WAV-Wert %d\n", r);
+		std::fseek(f, 0, SEEK_END);
+		CHECK(std::ftell(f) == 44 + 48000 * 6, "WAV-Dateigröße\n");
+		std::fclose(f);
+	}
+	// Gate-Betrieb: START 2 s hoch → Ausklang 3 s → fertig nach 5 s
+	{
+		MitschnittAblauf a;
+		float dt = 1.f / 1000.f;
+		int start = -1, fertig = -1;
+		bool vorher = false;
+		for (int i = 0; i < 8000; i++) {
+			bool p = i >= 100 && i < 2100;
+			a.schritt(dt, p && !vorher, p, false, 3.f);
+			vorher = p;
+			if (a.evStart) start = i;
+			if (a.evFertig) fertig = i;
+		}
+		CHECK(start == 100 && std::abs(fertig - 5100) <= 2, "Gate-Betrieb: Start %d, fertig %d\n", start, fertig);
+	}
+	// Trigger-Betrieb: kurzer Impuls startet, STOPP beendet; zweiter START während Aufnahme ändert nichts
+	{
+		MitschnittAblauf a;
+		float dt = 1.f / 1000.f;
+		int starts = 0, fertig = -1;
+		for (int i = 0; i < 6000; i++) {
+			bool p = (i >= 10 && i < 12) || (i >= 500 && i < 502);
+			bool fl = (i == 10) || (i == 500);
+			a.schritt(dt, fl, p, i == 3000, 1.f);
+			starts += a.evStart;
+			if (a.evFertig) fertig = i;
+		}
+		CHECK(starts == 1 && std::abs(fertig - 4000) <= 2, "Trigger-Betrieb: %d Starts, fertig %d\n", starts, fertig);
+		CHECK(!a.nimmtAuf(), "danach bereit\n");
+	}
+}
+
+static void testBruecke() {
+	std::printf("Brücke\n");
+	for (float sr : {44100.f, 48000.f, 96000.f}) {
+		for (float hz : {41.2f, 55.f, 110.f, 220.f, 440.f, 880.f, 1760.f}) {
+			for (int form = 0; form < 3; form++) {
+				Tonhoehe t;
+				t.init(sr);
+				ToneOsc o;
+				BalgStimme b;
+				for (int i = 0; i < (int) (0.6f * sr); i++) {
+					float x;
+					if (form == 2) x = b.process(hz, true, 0.8f, 0, 0.f, 0.5f, 0.2f, 0.5f, sr);
+					else {
+						o.process(hz, sr, 0.5f, false);
+						x = form == 0 ? o.sin : o.saw;
+					}
+					t.push(0.5f * x, sr);
+				}
+				const char* fn[3] = {"Sinus", "Säge", "Balg"};
+				CHECK(t.sicherheit > 0.8f && std::fabs(cent(t.freq, hz)) < 5.f, "Tonhöhe %s %.1f Hz @%.0f: %.2f Hz (%.1f Cent, Sicherheit %.2f)\n", fn[form],
+				      hz, sr, t.freq, cent(t.freq, hz), t.sicherheit);
+			}
+		}
+	}
+	// Stille → nichts; Rauschen → keine sichere Erkennung
+	{
+		Tonhoehe t;
+		t.init(SR);
+		for (int i = 0; i < (int) SR; i++) t.push(0.f, SR);
+		CHECK(t.sicherheit == 0.f, "Stille\n");
+		Rng rng;
+		int sicher = 0, n = 0;
+		for (int i = 0; i < (int) (2 * SR); i++)
+			if (t.push(((rng.next() & 0xFFFF) / 32768.f - 1.f) * 0.5f, SR)) {
+				n++;
+				sicher += t.sicherheit > 0.9f;
+			}
+		CHECK(n > 50 && sicher < n / 10, "Rauschen: %d von %d sicher\n", sicher, n);
+	}
+	// Hz ↔ Volt
+	CHECK(std::fabs(hzZuVolt(261.6256f, 440.f)) < 1e-4f && std::fabs(hzZuVolt(440.f, 440.f) - 0.75f) < 1e-5f, "Hz → Volt\n");
+	CHECK(std::fabs(hzZuVolt(432.f, 432.f) - 0.75f) < 1e-5f, "Stimmton 432 Hz\n");
+	// Auto-Stimmen: Hardware 70 mV zu hoch → Korrektur −70 mV in wenigen Sekunden
+	{
+		AutoStimmen a;
+		float hw = 0.07f, soll = 0.3f;
+		for (int i = 0; i < 400; i++) {  // 4 s in 10-ms-Schritten
+			float ist = soll + a.korr + hw;
+			a.schritt(soll, ist, 0.01f);
+		}
+		CHECK(std::fabs(a.korr + hw) < 0.002f, "Auto-Stimmen: Korrektur %.4f V\n", a.korr);
+		AutoStimmen b;
+		b.schritt(0.f, 1.f, 0.01f);
+		CHECK(b.korr == 0.f, "Oktavfehler ignoriert\n");
+	}
+}
+
 int main() {
 	testTon();
 	testSieb();
@@ -1012,6 +1138,8 @@ int main() {
 	testSaite();
 	testEcho();
 	testRaum();
+	testMitschnitt();
+	testBruecke();
 	std::printf("%d Prüfungen, %d Fehler\n", checks, failures);
 	return failures ? 1 : 0;
 }

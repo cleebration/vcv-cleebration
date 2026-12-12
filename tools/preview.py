@@ -32,6 +32,8 @@ def module_image(name, spec):
     rgb = tuple(int(acc[i:i + 2], 16) for i in (0, 2, 4))
     for it in spec["items"]:
         art, _, x, y = it[:4]
+        if art == "display":
+            continue
         if art == "light":
             r = g.SIZE["light"] / 2 * PX
             from PIL import ImageDraw

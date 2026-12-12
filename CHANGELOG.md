@@ -1,5 +1,10 @@
 # Änderungen
 
+## 2.4.0 – 2026-12-12
+- Stufe 5 (Familie „Brücke“, blau): Mitschnitt (WAV-Aufnahme 24 Bit, START/STOPP/Gate, Ausklang 0–20 s, eigener Schreib-Thread), Brücke (Stimmgerät, Tonhöhe/Gate/Hülle aus Audio, Auto-Stimmen für CV-Hardware)
+- Anzeige-Feld (leuchtende Schrift) für Frontplatten
+- Demo-Patch „Tango-Quartett mit Mitschnitt“ (nimmt das Stück automatisch auf)
+
 ## 2.3.0 – 2026-12-12
 - Stufe 4 (Familie „Klang“, koralle): Balg (Akkordeon/Bandoneon), Saite (Kontrabass), Echo, Raum
 - Demo-Patch „Tango-Quartett“ + Hörprobe-Werkzeug `tools/render_quartett.cpp`
