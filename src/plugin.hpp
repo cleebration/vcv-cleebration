@@ -14,3 +14,7 @@ extern Model* modelTakt;
 extern Model* modelWelle;
 extern Model* modelSchritte;
 extern Model* modelLeiter;
+extern Model* modelTango;
+extern Model* modelZufall;
+extern Model* modelAkkord;
+extern Model* modelDirigent;

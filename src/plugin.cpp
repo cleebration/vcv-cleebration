@@ -13,4 +13,8 @@ void init(Plugin* p) {
 	p->addModel(modelWelle);
 	p->addModel(modelSchritte);
 	p->addModel(modelLeiter);
+	p->addModel(modelTango);
+	p->addModel(modelZufall);
+	p->addModel(modelAkkord);
+	p->addModel(modelDirigent);
 }

@@ -1,7 +1,9 @@
 // Offline-Tests für den Klangkern. Bauen + starten: make -C tests
 #include "../src/dsp/clee_dsp.hpp"
 #include "../src/dsp/clee_zeit.hpp"
+#include "../src/dsp/clee_werk.hpp"
 #include <cstring>
+#include <string>
 #include <cstdio>
 #include <cstdlib>
 #include <random>
@@ -500,6 +502,273 @@ static void testLeiter() {
 	CHECK(!std::strcmp(b, "C5"), "Name C5: %s\n", b);
 }
 
+// ---------------------------------------------------------------- Stufe 3
+static void testTango() {
+	std::printf("Tango\n");
+	for (int m = 0; m < TANGO_MUSTER; m++) {
+		const TangoMuster& M = tangoMuster(m);
+		TangoCore t;
+		bool ok = true, endeOk = true;
+		for (int i = 0; i < 3 * M.len; i++) {
+			bool ende = t.clock(m, 0.f);
+			int s = i % M.len;
+			ok &= t.step == s;
+			for (int k = 0; k < TANGO_SPUREN; k++) ok &= t.hit[k] == (bool) ((M.spur[k] >> s) & 1);
+			endeOk &= ende == (i > 0 && s == 0);
+		}
+		CHECK(ok, "Muster %s: Treffer\n", M.name);
+		CHECK(endeOk, "Muster %s: ENDE am Taktende\n", M.name);
+		CHECK(M.spur[0] & 1, "Muster %s: Bass auf Schlag 1\n", M.name);
+	}
+	CHECK(tangoMuster(5).len == 12, "Vals 12 Schritte\n");
+	// Variation nur auf freien Plätzen; volle Variation bringt Verzierungen
+	{
+		TangoCore t;
+		int extra = 0;
+		bool ok = true;
+		for (int i = 0; i < 1600; i++) {
+			t.clock(0, 1.f);
+			const TangoMuster& M = tangoMuster(0);
+			bool frei = !((M.spur[1] >> t.step) & 1) && !((M.spur[2] >> t.step) & 1);
+			bool zusatz3 = t.hit[3] && !((M.spur[3] >> t.step) & 1);
+			bool zusatz2 = t.hit[2] && !((M.spur[2] >> t.step) & 1);
+			if (zusatz2 || zusatz3) {
+				extra++;
+				ok &= frei;
+			}
+		}
+		CHECK(ok && extra > 100, "Variation: %d Verzierungen, nur auf freien Plätzen\n", extra);
+	}
+	// Stärke: Akzent 1, Akkord 0,6
+	{
+		TangoCore t;
+		t.clock(1, 0.f);
+		CHECK(t.staerke == 1.f, "Stärke Akzent\n");
+		for (int i = 0; i < 4; i++) t.clock(1, 0.f);  // Schritt 4: nur Akkord
+		CHECK(t.step == 4 && t.staerke == 0.6f, "Stärke Akkord %.2f\n", t.staerke);
+	}
+	// Reset: nächster Takt = Schritt 1
+	{
+		TangoCore t;
+		for (int i = 0; i < 7; i++) t.clock(0, 0.f);
+		t.reset();
+		t.clock(0, 0.f);
+		CHECK(t.step == 0, "Reset\n");
+	}
+}
+
+static void testZufall() {
+	std::printf("Zufall\n");
+	// HALTEN 100 %: Schleife wiederholt sich exakt
+	{
+		ZufallCore z;
+		std::vector<int> a, b;
+		for (int i = 0; i < 8; i++) {
+			z.clock(8, 1.f, 7, 2, 0.4f);
+			a.push_back(z.deg[z.step]);
+		}
+		bool gleich = true;
+		for (int r = 0; r < 20; r++)
+			for (int i = 0; i < 8; i++) {
+				z.clock(8, 1.f, 7, 2, 0.4f);
+				gleich &= z.deg[z.step] == a[i];
+			}
+		CHECK(gleich, "Halten 100 %%: Schleife bleibt\n");
+	}
+	// HALTEN 0 %: Melodie ändert sich, bleibt im Umfang
+	{
+		ZufallCore z;
+		std::vector<int> a;
+		bool imBereich = true;
+		int wechsel = 0;
+		for (int i = 0; i < 8; i++) {
+			z.clock(8, 0.f, 5, 2, 0.5f);
+			a.push_back(z.deg[z.step]);
+		}
+		for (int i = 0; i < 800; i++) {
+			z.clock(8, 0.f, 5, 2, 0.5f);
+			int d = z.deg[z.step];
+			imBereich &= d >= 0 && d <= 10;
+			wechsel += d != a[i % 8];
+			a[i % 8] = d;
+		}
+		CHECK(imBereich && wechsel > 300, "Halten 0 %%: %d Wechsel, im Umfang\n", wechsel);
+	}
+	// SPRUNG 0: nur Nachbarstufen; SPRUNG 1: auch weite Sprünge
+	{
+		ZufallCore z;
+		int maxSprung0 = 0, maxSprung1 = 0;
+		int p = 5;
+		for (int i = 0; i < 2000; i++) {
+			int n = z.neueStufe(p, 7, 2, 0.f);
+			maxSprung0 = std::max(maxSprung0, std::abs(n - p));
+			p = n;
+		}
+		p = 5;
+		for (int i = 0; i < 2000; i++) {
+			int n = z.neueStufe(p, 7, 2, 1.f);
+			maxSprung1 = std::max(maxSprung1, std::abs(n - p));
+			p = n;
+		}
+		CHECK(maxSprung0 == 1 && maxSprung1 >= 7, "Sprung: %d / %d\n", maxSprung0, maxSprung1);
+	}
+	// Töne immer in der Skala
+	{
+		bool ok = true;
+		for (int sk = 0; sk < SKALA_COUNT; sk++)
+			for (int g = 0; g < 12; g++) {
+				uint16_t m = skalaAuf(sk, g);
+				int l[12];
+				int n = skalaListe(sk, l);
+				for (int st = 0; st <= 4 * n; st++) {
+					int semi = (int) std::lround(stufeVolt(st, sk, g) * 12.f);
+					ok &= (m >> (((semi % 12) + 12) % 12)) & 1;
+				}
+				ok &= std::fabs(stufeVolt(0, sk, g) - g / 12.f) < 1e-6f;
+				ok &= std::fabs(stufeVolt(n, sk, g) - (g / 12.f + 1.f)) < 1e-6f;
+			}
+		CHECK(ok, "Stufen in allen Skalen und Grundtönen\n");
+	}
+	// Dichte: Anteil der Würfe unter DICHTE ≈ DICHTE
+	{
+		ZufallCore z;
+		int unter = 0, n = 0;
+		for (int r = 0; r < 300; r++) {
+			z.neu(7, 2, 0.3f);
+			for (int i = 0; i < 16; i++) {
+				unter += z.wurf[i] < 0.6f;
+				n++;
+			}
+			CHECK(z.deg[0] == 0, "NEU beginnt auf dem Grundton\n");
+		}
+		CHECK(std::fabs(unter / (float) n - 0.6f) < 0.05f, "Dichte 60 %%: %.3f\n", unter / (float) n);
+	}
+}
+
+static std::vector<int> ak(const AkkordTone& a) { return std::vector<int>(a.ton, a.ton + a.n); }
+
+static void testAkkord() {
+	std::printf("Akkord\n");
+	CHECK((ak(akkordTyp(0, 0, 3, 0, false)) == std::vector<int>{0, 4, 7}), "C-Dur\n");
+	CHECK((ak(akkordTyp(0, 1, 3, 0, false)) == std::vector<int>{0, 3, 7}), "c-Moll\n");
+	CHECK((ak(akkordTyp(7, 2, 4, 0, false)) == std::vector<int>{7, 11, 14, 17}), "G7\n");
+	CHECK((ak(akkordTyp(0, 0, 3, 1, false)) == std::vector<int>{4, 7, 12}), "C-Dur 1. Umkehrung\n");
+	CHECK((ak(akkordTyp(0, 0, 3, 2, false)) == std::vector<int>{7, 12, 16}), "C-Dur 2. Umkehrung\n");
+	CHECK((ak(akkordTyp(0, 3, 4, 0, true)) == std::vector<int>{-5, 0, 4, 11}), "Cmaj7 weit (Drop-2: G eine Oktave tiefer)\n");
+	// A-Moll harmonisch: i, iv, V7, VI
+	CHECK((ak(akkordDiatonisch(9, 9, true, 3, 0, false)) == std::vector<int>{9, 12, 16}), "a-Moll i\n");
+	CHECK((ak(akkordDiatonisch(14, 9, true, 3, 0, false)) == std::vector<int>{14, 17, 21}), "d-Moll iv\n");
+	CHECK((ak(akkordDiatonisch(16, 9, true, 4, 0, false)) == std::vector<int>{16, 20, 23, 26}), "E7 (V7) mit Gis\n");
+	CHECK((ak(akkordDiatonisch(17, 9, true, 3, 0, false)) == std::vector<int>{17, 21, 24}), "F-Dur VI\n");
+	CHECK((ak(akkordDiatonisch(10, 9, true, 3, 0, false)) == std::vector<int>{9, 12, 16}), "Ais → auf A gerundet\n");
+	CHECK((ak(akkordDiatonisch(7, 0, false, 4, 0, false)) == std::vector<int>{7, 11, 14, 17}), "C-Dur: G7\n");
+	CHECK((ak(akkordDiatonisch(-3, 0, false, 3, 0, false)) == std::vector<int>{-3, 0, 4}), "C-Dur: a-Moll unter C4\n");
+	// alle Akkorde: aufsteigend, Umfang < 2 Oktaven
+	bool ok = true;
+	for (int g = -24; g <= 24; g++)
+		for (int t = 0; t < AKKORD_TYPEN; t++)
+			for (int n = 3; n <= 4; n++)
+				for (int u = 0; u < 4; u++)
+					for (int w = 0; w < 2; w++) {
+						AkkordTone a = akkordTyp(g, t, n, u, w);
+						AkkordTone d = akkordDiatonisch(g, (g + 36) % 12, t % 2, n, u, w);
+						for (int i = 1; i < a.n; i++) ok &= a.ton[i] >= a.ton[i - 1] && d.ton[i] >= d.ton[i - 1];
+						ok &= a.ton[a.n - 1] - a.ton[0] < 24 && d.ton[d.n - 1] - d.ton[0] < 24;
+					}
+	CHECK(ok, "alle Akkorde geordnet und kompakt\n");
+}
+
+static void testDirigent() {
+	std::printf("Dirigent\n");
+	// A A B A, 4 Takte, 2 Durchläufe, 16 Schritte = 512 gezählte 16tel, dann ENDE
+	{
+		DirigentCore d;
+		CHECK(!d.clock(0, 4, 2, 16), "läuft erst nach START\n");
+		d.start();
+		int gezaehlt = 0, takte = 0, teile = 0, ende = 0, flanke = 0;
+		std::string folge;
+		std::vector<int> akk;
+		while (flanke < 2000) {
+			flanke++;
+			bool g = d.clock(0, 4, 2, 16);
+			gezaehlt += g;
+			takte += d.evTakt;
+			if (d.evTeil) {
+				teile++;
+				folge += (char) ('A' + d.teilBuchstabe(0));
+			}
+			if (g && d.step == 0) akk.push_back(d.akkord(0, 0, 4, 2, 16));
+			if (d.evEnde) {
+				ende++;
+				break;
+			}
+		}
+		CHECK(gezaehlt == 512 && flanke == 513, "Länge: %d 16tel (Flanke %d)\n", gezaehlt, flanke);
+		CHECK(takte == 32 && teile == 8 && ende == 1, "Takte %d, Teile %d, Ende %d\n", takte, teile, ende);
+		CHECK(folge == "AABAAABA", "Form %s\n", folge.c_str());
+		// Tango Moll: A = i i iv V, B = iv iv i V; letzter Takt Tonika
+		int sollA[4] = {0, 0, 5, 7}, sollB[4] = {5, 5, 0, 7};
+		bool ok = (int) akk.size() == 32;
+		for (int b = 0; b < 31 && ok; b++) {
+			int teil = (b / 4) % 4;
+			int s = teil == 2 ? sollB[b % 4] : sollA[b % 4];
+			ok &= akk[b] == s;
+		}
+		CHECK(ok && akk[31] == 0, "Akkordfolge + Schluss auf der Tonika\n");
+		CHECK(!d.running, "steht nach dem Ende\n");
+	}
+	// Intensität: 0..1, B lauter als A, letzter Takt klingt aus
+	{
+		DirigentCore d;
+		d.start();
+		float iA = 0, iB = 0, letzte = 1, vorletzte = 1;
+		bool imBereich = true;
+		for (int i = 0; i < 400; i++) {
+			d.clock(0, 4, 1, 16);
+			if (!d.running) break;
+			float v = d.intensitaet(0, 4, 1, 16);
+			imBereich &= v >= 0.f && v <= 1.f;
+			if (d.teil == 1 && d.step == 0 && d.bar == 0) iA = v;
+			if (d.teil == 2 && d.step == 0 && d.bar == 0) iB = v;
+			if (d.letzterTakt(0, 4, 1)) {
+				vorletzte = letzte;
+				letzte = v;
+			}
+		}
+		CHECK(imBereich && iB > iA, "Intensität A %.2f < B %.2f\n", iA, iB);
+		CHECK(letzte < vorletzte && letzte < 0.5f, "letzter Takt klingt aus (%.2f)\n", letzte);
+	}
+	// endlos: nie ENDE; STOPP hält an; alle Formen/Abfolgen/Takte laufen
+	{
+		DirigentCore d;
+		d.start();
+		bool ende = false;
+		for (int i = 0; i < 20000; i++) {
+			d.clock(4, 2, 0, 12);
+			ende |= d.evEnde;
+		}
+		CHECK(!ende && d.running, "endlos läuft weiter\n");
+		d.stopp();
+		CHECK(!d.clock(4, 2, 0, 12) && !d.running, "Stopp\n");
+		bool ok = true;
+		for (int f = 0; f < FORM_ZAHL; f++)
+			for (int p = 0; p < PROG_ZAHL; p++)
+				for (int t = 0; t < 3; t++) {
+					DirigentCore e;
+					e.start();
+					int n = 0;
+					while (e.running && n < 100000) {
+						e.clock(f, TAKTE_WAHL[t], 1, 16);
+						int a = e.akkord(f, p, TAKTE_WAHL[t], 1, 16);
+						ok &= a >= 0 && a < 12;
+						n++;
+					}
+					ok &= n == (int) std::strlen(FORM_TEILE[f]) * TAKTE_WAHL[t] * 16 + 1;
+				}
+		CHECK(ok, "alle Formen, Abfolgen und Taktzahlen\n");
+	}
+}
+
 int main() {
 	testTon();
 	testSieb();
@@ -509,6 +778,10 @@ int main() {
 	testWelle();
 	testSchritte();
 	testLeiter();
+	testTango();
+	testZufall();
+	testAkkord();
+	testDirigent();
 	std::printf("%d Prüfungen, %d Fehler\n", checks, failures);
 	return failures ? 1 : 0;
 }

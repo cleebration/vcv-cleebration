@@ -1,7 +1,7 @@
 {
   "slug": "Cleebration",
   "name": "cleebration",
-  "version": "2.1.0",
+  "version": "2.2.0",
   "license": "GPL-3.0-or-later",
   "brand": "cleebration",
   "author": "Christian Leeb",
@@ -93,6 +93,42 @@
       "tags": [
         "Quantizer",
         "Polyphonic"
+      ]
+    },
+    {
+      "slug": "Tango",
+      "name": "Tango",
+      "description": "Tango-Rhythmen: Marcato, Síncopa, 3-3-2, Milonga, Vals, Yumba / tango rhythm generator",
+      "tags": [
+        "Drum",
+        "Sequencer"
+      ]
+    },
+    {
+      "slug": "Zufall",
+      "name": "Zufall",
+      "description": "Melodie-Generator mit Schleife, Skala und Dichte / looping random melody generator",
+      "tags": [
+        "Random",
+        "Sequencer"
+      ]
+    },
+    {
+      "slug": "Akkord",
+      "name": "Akkord",
+      "description": "Akkord aus Grundton, in Tonart oder nach Typ, polyfon / chord generator",
+      "tags": [
+        "Polyphonic",
+        "Quantizer"
+      ]
+    },
+    {
+      "slug": "Dirigent",
+      "name": "Dirigent",
+      "description": "Ein Trigger, ein ganzes Stück: Form, Akkordfolge, Intensität / song structure sequencer",
+      "tags": [
+        "Sequencer",
+        "Clock modulator"
       ]
     }
   ]

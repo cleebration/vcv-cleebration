@@ -109,4 +109,35 @@ struct LeuchteZ : Leuchte {
 	}
 };
 
+// ---------------------------------------------------------------- Familie „Werk“ (Stufe 3, flieder)
+static const NVGcolor ACCENT_WERK = nvgRGB(0xc7, 0x9b, 0xf2);
+
+struct KnobGrossW : KnobGross {
+	KnobGrossW() { setSvg(Svg::load(asset::plugin(pluginInstance, "res/components/KnobGross_Werk.svg"))); }
+};
+
+struct KnobW : Knob {
+	KnobW() { setSvg(Svg::load(asset::plugin(pluginInstance, "res/components/Knob_Werk.svg"))); }
+};
+
+struct TasterW : app::SvgSwitch {
+	TasterW() {
+		momentary = false;
+		shadow->opacity = 0.f;
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/components/Taster0_Werk.svg")));
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/components/Taster1_Werk.svg")));
+	}
+};
+
+struct TasterKurzW : TasterW {
+	TasterKurzW() { momentary = true; }
+};
+
+struct LeuchteW : Leuchte {
+	LeuchteW() {
+		baseColors.clear();
+		addBaseColor(ACCENT_WERK);
+	}
+};
+
 } // namespace clee

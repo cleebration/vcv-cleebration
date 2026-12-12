@@ -22,10 +22,10 @@ HP = 5.08
 STEP_X = [7.74, 17.14, 26.54, 35.94, 45.34, 54.74, 64.14, 73.54]  # Schritte: 8 Spalten, 9,4 mm Abstand
 H = 128.5
 
-# Farben (cleebration Rack). Akzentfarbe je Familie: Stimme (Stufe 1) orange, Zeit (Stufe 2) türkis
-FAMILY_ACCENT = {"Stimme": "#f29e38", "Zeit": "#5cc8b8"}
+# Farben (cleebration Rack). Akzentfarbe je Familie: Stimme (Stufe 1) orange, Zeit (Stufe 2) türkis, Werk (Stufe 3) flieder
+FAMILY_ACCENT = {"Stimme": "#f29e38", "Zeit": "#5cc8b8", "Werk": "#c79bf2"}
 # Dateiendung der Bauteil-Grafiken je Familie ("" = Standard/Stimme)
-FAMILY_SUFFIX = {"Stimme": "", "Zeit": "_Zeit"}
+FAMILY_SUFFIX = {"Stimme": "", "Zeit": "_Zeit", "Werk": "_Werk"}
 BG = "#1f2027"
 BAND = "#272932"
 TEXT = "#e8e4dc"
@@ -259,6 +259,107 @@ MODULES = {
             ("out", "CHANGE", 31.6, 114.0, "WECHSEL"),
         ],
         "texts": [(n, 4.6, 80.0 - 8.0 * i + 0.8) for i, n in enumerate("CDEFGAH")],
+    },
+    # ------------------------------------------------------------ Stufe 3 – Familie „Werk“
+    "Tango": {
+        "hp": 10,
+        "title": "TANGO",
+        "family": "Werk",
+        "items": [
+            ("big", "PATTERN", 14.0, 28.0, "MUSTER"),
+            ("big", "VAR", 36.8, 28.0, "VARIATION"),
+            ("in", "CLOCK", 8.4, 66.0, "TAKT"),
+            ("in", "RESET", 19.7, 66.0, "RESET"),
+            ("in", "PATTERN", 31.1, 66.0, "MUSTER"),
+            ("in", "VAR", 42.4, 66.0, "VARIAT."),
+            *[("light", f"LANE{i+1}", x, 75.0, "") for i, x in enumerate((8.4, 19.7, 31.1, 42.4))],
+            ("out", "BASS", 8.4, 89.0, "BASS"),
+            ("out", "ACCENT", 19.7, 89.0, "AKZENT"),
+            ("out", "CHORD", 31.1, 89.0, "AKKORD"),
+            ("out", "FILL", 42.4, 89.0, "FÜLL"),
+            ("out", "LEVEL", 19.7, 108.0, "STÄRKE"),
+            ("out", "EOC", 31.1, 108.0, "ENDE"),
+        ],
+        "texts": [(t, 25.4, 40.6 + 2.35 * i) for i, t in enumerate(['1 Marcato in 4', '2 Marcato in 2', '3 Síncopa', '4 3-3-2 Habanera', '5 Milonga', '6 Vals 3/4', '7 Yumba'])],
+    },
+    "Zufall": {
+        "hp": 12,
+        "title": "ZUFALL",
+        "family": "Werk",
+        "items": [
+            ("big", "LOCK", 11.5, 28.0, "HALTEN"),
+            ("big", "JUMP", 30.5, 28.0, "SPRUNG"),
+            ("big", "DENSITY", 49.5, 28.0, "DICHTE"),
+            ("knob", "LENGTH", 9.5, 48.0, "LÄNGE"),
+            ("knob", "RANGE", 23.0, 48.0, "UMFANG"),
+            ("knob", "SCALE", 38.0, 48.0, "SKALA"),
+            ("knob", "ROOT", 51.5, 48.0, "GRUNDTON"),
+            ("button", "NEW", 9.5, 62.5, "NEU"),
+            ("light", "GATE", 51.5, 62.5, ""),
+            ("in", "CLOCK", 8.5, 80.0, "TAKT"),
+            ("in", "RESET", 19.5, 80.0, "RESET"),
+            ("in", "NEW", 30.5, 80.0, "NEU"),
+            ("in", "KEY", 41.5, 80.0, "TONART"),
+            ("in", "LOCK", 8.5, 104.0, "HALTEN"),
+            ("in", "DENSITY", 19.5, 104.0, "DICHTE"),
+            ("out", "CV", 30.5, 104.0, "CV"),
+            ("out", "GATE", 41.5, 104.0, "GATE"),
+            ("out", "TRIG", 52.5, 104.0, "TRIG"),
+        ],
+    },
+    "Akkord": {
+        "hp": 10,
+        "title": "AKKORD",
+        "family": "Werk",
+        "items": [
+            ("big", "TYPE", 14.0, 28.0, "TYP"),
+            ("big", "INV", 36.8, 28.0, "UMKEHRUNG"),
+            ("button", "FOUR", 8.4, 47.0, "4 TÖNE"),
+            ("button", "WIDE", 19.7, 47.0, "WEIT"),
+            ("button", "DIA", 31.1, 47.0, "TONART"),
+            ("button", "MINOR", 42.4, 47.0, "MOLL"),
+            ("knob", "KEY", 25.4, 60.0, "GRUNDTON DER TONART"),
+            ("in", "ROOT", 8.4, 78.0, "GRUND"),
+            ("in", "TYPE", 19.7, 78.0, "TYP"),
+            ("in", "INV", 31.1, 78.0, "UMKEHR"),
+            ("in", "MINOR", 42.4, 78.0, "MOLL"),
+            *[("out", f"V{i+1}", x, 95.0, str(i + 1)) for i, x in enumerate((8.4, 19.7, 31.1, 42.4))],
+            ("out", "POLY", 19.7, 111.0, "ALLE"),
+            ("out", "BASS", 31.1, 111.0, "BASS"),
+        ],
+    },
+    "Dirigent": {
+        "hp": 12,
+        "title": "DIRIGENT",
+        "family": "Werk",
+        "items": [
+            ("button", "START", 9.5, 25.0, "START"),
+            ("button", "STOP", 21.0, 25.0, "STOPP"),
+            ("light", "RUN", 28.5, 25.0, ""),
+            ("light", "PARTA", 38.0, 25.0, ""),
+            ("light", "PARTB", 45.0, 25.0, ""),
+            ("light", "PARTC", 52.0, 25.0, ""),
+            ("big", "FORM", 11.5, 42.0, "FORM"),
+            ("big", "PROG", 30.5, 42.0, "ABFOLGE"),
+            ("knob", "KEY", 49.5, 42.0, "TONART"),
+            ("knob", "BARS", 11.5, 59.0, "TAKTE"),
+            ("knob", "PASSES", 30.5, 59.0, "DURCHLÄUFE"),
+            ("button", "WALTZ", 49.5, 59.0, "3/4"),
+            ("in", "CLOCK", 8.5, 76.0, "TAKT"),
+            ("in", "START", 19.5, 76.0, "START"),
+            ("in", "STOP", 30.5, 76.0, "STOPP"),
+            ("out", "CLOCK", 8.5, 93.0, "TAKT"),
+            ("out", "RUN", 19.5, 93.0, "LÄUFT"),
+            ("out", "RESET", 30.5, 93.0, "RESET"),
+            ("out", "EOC", 41.5, 93.0, "ENDE"),
+            ("out", "PART", 52.5, 93.0, "TEIL"),
+            ("out", "ROOT", 8.5, 110.0, "GRUND"),
+            ("out", "MINOR", 19.5, 110.0, "MOLL"),
+            ("out", "BAR", 30.5, 110.0, "STRICH"),
+            ("out", "PARTCV", 41.5, 110.0, "TEIL V"),
+            ("out", "INTENS", 52.5, 110.0, "INTENS"),
+        ],
+        "texts": [("A", 38.0, 21.4), ("B", 45.0, 21.4), ("C", 52.0, 21.4)],
     },
 }
 

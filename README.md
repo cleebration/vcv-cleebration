@@ -17,14 +17,20 @@ Module für [VCV Rack 2](https://vcvrack.com) im cleebration-Look. Lizenz: GPL-3
 | **Schritte** | 16 | 8-Schritt-Sequencer: Spannung + Gate je Schritt, LÄNGE 1–8, RICHTUNG vor/rück/pendel/zufall, BEREICH 1/2/5/10 V; CV, GATE (folgt dem Takt), TRIG, ENDE; Reset: nächster Takt = Schritt 1 |
 | **Leiter** | 8 | Quantisierer: 12 Tasten (C … H), SKALA (10 Skalen) + GRUNDTON setzen die Tasten; TRIG = nur bei Trigger übernehmen; WECHSEL-Trigger; polyfon |
 
-Familien und Farben: **Stimme** (Ton, Sieb, Bogen, Pegel) orange · **Zeit** (Takt, Welle, Schritte, Leiter) türkis.
+| **Tango** | 10 | Rhythmus-Generator, 7 Muster (Marcato in 4/2, Síncopa, 3-3-2, Milonga, Vals 3/4, Yumba); TAKT = 16tel; Spuren BASS, AKZENT, AKKORD, FÜLL + STÄRKE (Dynamik) + ENDE; VARIATION streut Verzierungen ein |
+| **Zufall** | 12 | Melodie-Generator: Schleife (LÄNGE 1–16) in SKALA/GRUNDTON; HALTEN = wie fest die Schleife bleibt, SPRUNG = Intervallgröße, UMFANG 1–4 Oktaven, DICHTE; NEU würfelt neu; Schleife wird im Patch gespeichert |
+| **Akkord** | 10 | Akkord aus Grundton: 10 Typen oder „Tonart folgen“ (Dur / harmonisch Moll), Umkehrung, 3/4 Töne, enge/weite Lage; 4 Stimmen, ALLE (polyfon), BASS |
+| **Dirigent** | 12 | Ein Trigger, ein ganzes Stück: FORM (A A B A …), ABFOLGE (Tango, Milonga, Vals, Pop, Blues), TONART, TAKTE je Teil, DURCHLÄUFE, 3/4; gibt den Takt nur weiter, solange das Stück läuft; Akkord-Grundton, Moll, Intensität, Teil, Taktstrich, ENDE; Schluss immer auf der Tonika |
+
+Familien und Farben: **Stimme** (Ton, Sieb, Bogen, Pegel) orange · **Zeit** (Takt, Welle, Schritte, Leiter) türkis · **Werk** (Tango, Zufall, Akkord, Dirigent) flieder.
 
 Spannungen nach VCV-Norm: Audio ±5 V, Hüllkurven 0–10 V, Tonhöhe 1 V/Oktave (0 V = C4).
 
 ## Demo
 - `demo/Erste Stimme.vcv` – MIDI-Keyboard → Ton → Sieb → Pegel → Audio, Bogen steuert Filter und Lautstärke.
 - `demo/Takt und Schritte.vcv` – spielt nach dem Laden von selbst: Takt (104 BPM, Achtel mit Swing) → Schritte → Leiter (A-Moll-Pentatonik) → Ton → Sieb → Pegel; Welle folgt dem Takt und färbt den Klang.
-- Hörprobe ohne Rack: `g++ -std=c++11 -O2 -o /tmp/render tools/render_demo.cpp && /tmp/render probe.wav 32` (gleiche Klangkerne).
+- `demo/Ein Trigger – ein Stück.vcv` – START am Dirigenten spielt ein Tango-Stück in a-Moll (A A B A, 2 Durchläufe, ca. 66 s) mit Melodie (Zufall), Akkorden (Akkord) und Bass und hört von selbst auf.
+- Hörprobe ohne Rack: `g++ -std=c++11 -O2 -o /tmp/render tools/render_demo.cpp && /tmp/render probe.wav 32` (gleiche Klangkerne); Stufe 3: `tools/render_stueck.cpp`.
 
 ## Bauen
 ```

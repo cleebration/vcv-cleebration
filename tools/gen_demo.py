@@ -2,6 +2,7 @@
 """Erzeugt die Demo-Patches in demo/:
   Erste Stimme.vcv     – spielbarer Synth aus Stufe 1 (MIDI-Keyboard)
   Takt und Schritte.vcv – Stufe 2: spielt nach dem Laden von selbst (Takt → Schritte → Leiter → Stimme)
+  Ein Trigger – ein Stück.vcv – Stufe 3: START am Dirigenten spielt ein ganzes Tango-Stück und hört von selbst auf
 Rack 2 lädt .vcv-Dateien, die mit '{' beginnen, direkt als patch.json."""
 import json
 import os
@@ -113,3 +114,72 @@ c2 = [
     (8, 4, 9, 0, ORANGE),   # Pegel MIX → Audio
 ]
 write("Takt und Schritte.vcv", m2, c2)
+
+# ---------------------------------------------------------------- Stufe 3: Ein Trigger – ein Stück
+FLIEDER = "#c79bf2"
+DIRIGENT = {"START": 0, "STOP": 1, "FORM": 2, "PROG": 3, "KEY": 4, "BARS": 5, "PASSES": 6, "WALTZ": 7}
+TANGO = {"PATTERN": 0, "VAR": 1}
+ZUFALL = {"LOCK": 0, "JUMP": 1, "DENSITY": 2, "LENGTH": 3, "RANGE": 4, "SCALE": 5, "ROOT": 6, "NEW": 7}
+AKKORD = {"TYPE": 0, "INV": 1, "FOUR": 2, "WIDE": 3, "DIA": 4, "MINOR": 5, "KEY": 6}
+
+
+def at(m, x, row):
+    m["pos"] = [x, row]
+    return m
+
+
+m3 = [
+    # Reihe 0: Steuerung + Komposition
+    at(mod(1, "Cleebration", "Takt", 0, {TAKT["BPM"]: 116.0, TAKT["SWING"]: 0.0, TAKT["RUN"]: 1.0,
+                                          TAKT["RATIO1"]: 9, TAKT["RATIO2"]: 6, TAKT["RATIO3"]: 3, TAKT["RATIO4"]: 0}), 0, 0),
+    at(mod(2, "Cleebration", "Dirigent", 0, {DIRIGENT["FORM"]: 0, DIRIGENT["PROG"]: 0, DIRIGENT["KEY"]: 9,
+                                              DIRIGENT["BARS"]: 1, DIRIGENT["PASSES"]: 1, DIRIGENT["WALTZ"]: 0}), 10, 0),
+    at(mod(3, "Cleebration", "Tango", 0, {TANGO["PATTERN"]: 0, TANGO["VAR"]: 0.25}), 22, 0),
+    at(mod(4, "Cleebration", "Zufall", 0, {ZUFALL["LOCK"]: 0.85, ZUFALL["JUMP"]: 0.3, ZUFALL["DENSITY"]: 0.0,
+                                            ZUFALL["LENGTH"]: 8, ZUFALL["RANGE"]: 2, ZUFALL["SCALE"]: 3, ZUFALL["ROOT"]: 9}), 32, 0),
+    at(mod(5, "Cleebration", "Akkord", 0, {AKKORD["TYPE"]: 1, AKKORD["INV"]: 1, AKKORD["FOUR"]: 1, AKKORD["WIDE"]: 0,
+                                            AKKORD["DIA"]: 1, AKKORD["MINOR"]: 1, AKKORD["KEY"]: 9}), 44, 0),
+    at(mod(15, "Core", "Notes", 0), 54, 0),
+    # Reihe 1: drei Stimmen + Mischpult
+    at(mod(6, "Cleebration", "Ton", 0, {TON["FREQ"]: -1.0, TON["MORPH"]: 2.0}), 0, 1),              # Akkorde
+    at(mod(9, "Cleebration", "Bogen", 0, {BOGEN["A"]: 0.06, BOGEN["D"]: 0.3, BOGEN["S"]: 0.25, BOGEN["R"]: 0.3}), 10, 1),
+    at(mod(12, "Cleebration", "Sieb", 0, {SIEB["FREQ"]: 0.45, SIEB["RES"]: 0.2, SIEB["DRIVE"]: 0.1, SIEB["MODE"]: 0.0,
+                                           SIEB["FM_AMT"]: 0.3}), 16, 1),
+    at(mod(7, "Cleebration", "Ton", 0, {TON["FREQ"]: 0.0, TON["MORPH"]: 0.8}), 24, 1),               # Melodie
+    at(mod(10, "Cleebration", "Bogen", 0, {BOGEN["A"]: 0.03, BOGEN["D"]: 0.3, BOGEN["S"]: 0.4, BOGEN["R"]: 0.3}), 34, 1),
+    at(mod(8, "Cleebration", "Ton", 0, {TON["FREQ"]: -2.0, TON["MORPH"]: 1.0}), 40, 1),              # Bass
+    at(mod(11, "Cleebration", "Bogen", 0, {BOGEN["A"]: 0.01, BOGEN["D"]: 0.35, BOGEN["S"]: 0.3, BOGEN["R"]: 0.2}), 50, 1),
+    at(mod(13, "Cleebration", "Pegel", 0, {PEGEL["LEVEL1"]: 0.8, PEGEL["LEVEL2"]: 0.6, PEGEL["LEVEL3"]: 0.9,
+                                            PEGEL["MASTER"]: 0.8}), 56, 1),
+    at(mod(14, "Core", "AudioInterface2", 0), 64, 1),
+]
+m3[5]["data"] = {"text": "EIN TRIGGER – EIN STÜCK\n\nDrück START am Dirigenten.\n\nDer Dirigent spielt ein Tango-Stück in a-Moll "
+                          "(Form A A B A, 2 Durchläufe) und hört am Schluss von selbst auf.\n\nTango = Rhythmus, Zufall = Melodie, "
+                          "Akkord = Harmonien. Zufall → NEU würfelt eine neue Melodie."}
+c3 = [
+    (1, 0, 2, 0, FLIEDER),   # Takt Ausgang 1 (×4 = 16tel) → Dirigent TAKT
+    (2, 0, 3, 0, FLIEDER),   # Dirigent TAKT (nur solange das Stück läuft) → Tango TAKT
+    (2, 0, 4, 0, FLIEDER),   # → Zufall TAKT
+    (2, 2, 3, 1, GRAU),      # Dirigent RESET → Tango RESET
+    (2, 2, 4, 1, GRAU),      # → Zufall RESET
+    (2, 5, 5, 0, WEISS),     # Dirigent GRUND → Akkord GRUND
+    (2, 5, 8, 0, WEISS),     # → Bass-Ton V/OKT
+    (2, 6, 5, 3, GRAU),      # Dirigent MOLL → Akkord MOLL
+    (2, 9, 4, 5, FLIEDER),   # Dirigent INTENS → Zufall DICHTE
+    (5, 4, 6, 0, WEISS),     # Akkord ALLE (polyfon) → Akkord-Ton V/OKT
+    (4, 0, 7, 0, WEISS),     # Zufall CV → Melodie-Ton V/OKT
+    (3, 2, 9, 0, GRAU),      # Tango AKKORD → Bogen (Akkorde)
+    (4, 1, 10, 0, GRAU),     # Zufall GATE → Bogen (Melodie)
+    (3, 0, 11, 0, GRAU),     # Tango BASS → Bogen (Bass)
+    (6, 4, 12, 0, ORANGE),   # Akkord-Ton MIX → Sieb
+    (9, 0, 12, 2, GRAU),     # Bogen (Akkorde) → Sieb FM
+    (7, 1, 13, 0, ORANGE),   # Melodie-Ton DREI → Pegel 1
+    (10, 0, 13, 4, GRAU),    # Bogen (Melodie) → Pegel CV1
+    (12, 0, 13, 1, ORANGE),  # Sieb → Pegel 2
+    (9, 0, 13, 5, GRAU),     # Bogen (Akkorde) → Pegel CV2
+    (8, 1, 13, 2, ORANGE),   # Bass-Ton DREI → Pegel 3
+    (11, 0, 13, 6, GRAU),    # Bogen (Bass) → Pegel CV3
+    (13, 4, 14, 0, ORANGE),  # Pegel MIX → Audio links
+    (13, 4, 14, 1, ORANGE),  # Pegel MIX → Audio rechts
+]
+write("Ein Trigger – ein Stück.vcv", m3, c3)
