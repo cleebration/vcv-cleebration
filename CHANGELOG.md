@@ -1,5 +1,8 @@
 # Änderungen
 
+## 2.4.1 – 2026-12-12
+- Modul-Tags auf die gültige VCV-Liste gebracht (Library-Prüfung ohne Tag-Warnungen)
+
 ## 2.4.0 – 2026-12-12
 - Stufe 5 (Familie „Brücke“, blau): Mitschnitt (WAV-Aufnahme 24 Bit, START/STOPP/Gate, Ausklang 0–20 s, eigener Schreib-Thread), Brücke (Stimmgerät, Tonhöhe/Gate/Hülle aus Audio, Auto-Stimmen für CV-Hardware)
 - Anzeige-Feld (leuchtende Schrift) für Frontplatten

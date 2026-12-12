@@ -1,7 +1,7 @@
 {
   "slug": "Cleebration",
   "name": "cleebration",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "license": "GPL-3.0-or-later",
   "brand": "cleebration",
   "author": "Christian Leeb",
@@ -10,7 +10,6 @@
   "pluginUrl": "https://cleebration.com/rack",
   "manualUrl": "https://github.com/cleebration/vcv-cleebration#readme",
   "sourceUrl": "https://github.com/cleebration/vcv-cleebration",
-  "donateUrl": "",
   "changelogUrl": "https://github.com/cleebration/vcv-cleebration/blob/main/CHANGELOG.md",
   "modules": [
     {
@@ -27,8 +26,7 @@
       "description": "Oszillator mit Sinus, Dreieck, Säge, Rechteck und Form-Morph / morphing VCO",
       "tags": [
         "VCO",
-        "Polyphonic",
-        "Hard sync"
+        "Polyphonic"
       ]
     },
     {
@@ -156,7 +154,6 @@
       "description": "Stereo-Echo mit Takt-Sync und Ping-Pong / stereo delay",
       "tags": [
         "Delay",
-        "Stereo",
         "Effect"
       ]
     },
@@ -166,7 +163,6 @@
       "description": "Stereo-Hall mit Größe, Nachhall, Vorzeit, Breite / stereo reverb",
       "tags": [
         "Reverb",
-        "Stereo",
         "Effect"
       ]
     },
@@ -176,7 +172,6 @@
       "description": "WAV-Aufnahme mit Start/Stopp/Gate und Ausklang / WAV recorder with gate and tail",
       "tags": [
         "Recording",
-        "Stereo",
         "Utility"
       ]
     },
@@ -186,8 +181,9 @@
       "description": "Hardware ↔ Rack: Stimmgerät, Tonhöhe/Gate/Hülle aus Audio, Auto-Stimmen / tuner, pitch tracker, auto-tune for CV hardware",
       "tags": [
         "Tuner",
+        "Envelope follower",
         "Utility",
-        "Envelope follower"
+        "External"
       ]
     }
   ]
