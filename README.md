@@ -9,7 +9,7 @@ Module für [VCV Rack 2](https://vcvrack.com) im cleebration-Look. Lizenz: GPL-3
 
 - **Voice** (orange): Ton (VCO), Sieb (filter), Bogen (ADSR), Pegel (4 VCAs + mixer)
 - **Time** (teal): Takt (clock), Welle (LFO), Schritte (8-step sequencer), Leiter (quantizer)
-- **Work** (lilac): Tango (rhythm patterns), Zufall (melody generator), Akkord (chords), Dirigent (song form: one trigger → intro, verses, chorus, ending)
+- **Work** (lilac): Tango (rhythm patterns), Zufall (melody generator), Akkord (chords), Dirigent (song form AABA, ABAB … with key, chord progression and number of passes: one trigger → a whole piece)
 - **Sound** (coral): Balg (bandoneon/accordion), Saite (plucked/bowed double bass), Echo (stereo delay), Raum (reverb)
 - **Bridge** (blue): Mitschnitt (WAV recorder, starts/stops with the song, reverb tail), Brücke (tuner, pitch/gate/envelope from audio, auto-tune for CV hardware)
 
