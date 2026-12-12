@@ -18,3 +18,7 @@ extern Model* modelTango;
 extern Model* modelZufall;
 extern Model* modelAkkord;
 extern Model* modelDirigent;
+extern Model* modelBalg;
+extern Model* modelSaite;
+extern Model* modelEcho;
+extern Model* modelRaum;

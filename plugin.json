@@ -1,7 +1,7 @@
 {
   "slug": "Cleebration",
   "name": "cleebration",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "license": "GPL-3.0-or-later",
   "brand": "cleebration",
   "author": "Christian Leeb",
@@ -129,6 +129,45 @@
       "tags": [
         "Sequencer",
         "Clock modulator"
+      ]
+    },
+    {
+      "slug": "Balg",
+      "name": "Balg",
+      "description": "Akkordeon-/Bandoneon-Stimme mit Registern, Balgdruck und Musette / accordion & bandoneon voice",
+      "tags": [
+        "Oscillator",
+        "Polyphonic",
+        "Physical modeling"
+      ]
+    },
+    {
+      "slug": "Saite",
+      "name": "Saite",
+      "description": "Gezupfte oder gestrichene Saite, als Kontrabass gestimmt / plucked & bowed string",
+      "tags": [
+        "Physical modeling",
+        "Polyphonic"
+      ]
+    },
+    {
+      "slug": "Echo",
+      "name": "Echo",
+      "description": "Stereo-Echo mit Takt-Sync und Ping-Pong / stereo delay",
+      "tags": [
+        "Delay",
+        "Stereo",
+        "Effect"
+      ]
+    },
+    {
+      "slug": "Raum",
+      "name": "Raum",
+      "description": "Stereo-Hall mit Größe, Nachhall, Vorzeit, Breite / stereo reverb",
+      "tags": [
+        "Reverb",
+        "Stereo",
+        "Effect"
       ]
     }
   ]

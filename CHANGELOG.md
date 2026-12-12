@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.3.0 – 2026-12-12
+- Stufe 4 (Familie „Klang“, koralle): Balg (Akkordeon/Bandoneon), Saite (Kontrabass), Echo, Raum
+- Demo-Patch „Tango-Quartett“ + Hörprobe-Werkzeug `tools/render_quartett.cpp`
+
 ## 2.2.0 – 2026-12-12
 - Stufe 3 (Familie „Werk“, flieder): Tango (Rhythmen), Zufall (Melodie), Akkord, Dirigent (ein Trigger → ganzes Stück)
 - Demo-Patch „Ein Trigger – ein Stück“ + Hörprobe-Werkzeug `tools/render_stueck.cpp`

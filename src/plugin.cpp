@@ -17,4 +17,8 @@ void init(Plugin* p) {
 	p->addModel(modelZufall);
 	p->addModel(modelAkkord);
 	p->addModel(modelDirigent);
+	p->addModel(modelBalg);
+	p->addModel(modelSaite);
+	p->addModel(modelEcho);
+	p->addModel(modelRaum);
 }

@@ -22,7 +22,12 @@ Module für [VCV Rack 2](https://vcvrack.com) im cleebration-Look. Lizenz: GPL-3
 | **Akkord** | 10 | Akkord aus Grundton: 10 Typen oder „Tonart folgen“ (Dur / harmonisch Moll), Umkehrung, 3/4 Töne, enge/weite Lage; 4 Stimmen, ALLE (polyfon), BASS |
 | **Dirigent** | 12 | Ein Trigger, ein ganzes Stück: FORM (A A B A …), ABFOLGE (Tango, Milonga, Vals, Pop, Blues), TONART, TAKTE je Teil, DURCHLÄUFE, 3/4; gibt den Takt nur weiter, solange das Stück läuft; Akkord-Grundton, Moll, Intensität, Teil, Taktstrich, ENDE; Schluss immer auf der Tonika |
 
-Familien und Farben: **Stimme** (Ton, Sieb, Bogen, Pegel) orange · **Zeit** (Takt, Welle, Schritte, Leiter) türkis · **Werk** (Tango, Zufall, Akkord, Dirigent) flieder.
+| **Balg** | 12 | Akkordeon-/Bandoneon-Stimme: 5 Register (Bandoneon 8', 8'+16', Musette, Akkordeon 8'+4', Bass 16'), DRUCK/BALG-Eingang, FARBE, TREMOLO, ANSPRACHE, KÖRPER, OKTAVE; polyfon |
+| **Saite** | 10 | Gezupfte/gestrichene Saite (Karplus-Strong) als Kontrabass: ZUPFEN + STÄRKE, BOGEN, DAUER, HELLIGKEIT, ANSCHLAG, KÖRPER, OKTAVE; polyfon |
+| **Echo** | 8 | Stereo-Echo 1 ms–2 s, WIEDERHOLUNGEN, FARBE, MISCHUNG, PING-PONG; TAKT-Eingang → Notenwerte (1/16 … 1/1) |
+| **Raum** | 10 | Stereo-Hall: GRÖSSE, NACHHALL 0,3–20 s, DÄMPFUNG, VORZEIT 0–200 ms, BREITE, MISCHUNG |
+
+Familien und Farben: **Stimme** (Ton, Sieb, Bogen, Pegel) orange · **Zeit** (Takt, Welle, Schritte, Leiter) türkis · **Werk** (Tango, Zufall, Akkord, Dirigent) flieder · **Klang** (Balg, Saite, Echo, Raum) koralle.
 
 Spannungen nach VCV-Norm: Audio ±5 V, Hüllkurven 0–10 V, Tonhöhe 1 V/Oktave (0 V = C4).
 
@@ -30,7 +35,8 @@ Spannungen nach VCV-Norm: Audio ±5 V, Hüllkurven 0–10 V, Tonhöhe 1 V/Oktave
 - `demo/Erste Stimme.vcv` – MIDI-Keyboard → Ton → Sieb → Pegel → Audio, Bogen steuert Filter und Lautstärke.
 - `demo/Takt und Schritte.vcv` – spielt nach dem Laden von selbst: Takt (104 BPM, Achtel mit Swing) → Schritte → Leiter (A-Moll-Pentatonik) → Ton → Sieb → Pegel; Welle folgt dem Takt und färbt den Klang.
 - `demo/Ein Trigger – ein Stück.vcv` – START am Dirigenten spielt ein Tango-Stück in a-Moll (A A B A, 2 Durchläufe, ca. 66 s) mit Melodie (Zufall), Akkorden (Akkord) und Bass und hört von selbst auf.
-- Hörprobe ohne Rack: `g++ -std=c++11 -O2 -o /tmp/render tools/render_demo.cpp && /tmp/render probe.wav 32` (gleiche Klangkerne); Stufe 3: `tools/render_stueck.cpp`.
+- `demo/Tango-Quartett.vcv` – wie „Ein Trigger – ein Stück“, gespielt von zwei Bandoneons (Balg), Kontrabass (Saite), mit Echo und Raum.
+- Hörprobe ohne Rack: `g++ -std=c++11 -O2 -o /tmp/render tools/render_demo.cpp && /tmp/render probe.wav 32` (gleiche Klangkerne); Stufe 3: `tools/render_stueck.cpp`, Stufe 4: `tools/render_quartett.cpp`.
 
 ## Bauen
 ```

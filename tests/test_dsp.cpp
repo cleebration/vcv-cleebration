@@ -2,6 +2,7 @@
 #include "../src/dsp/clee_dsp.hpp"
 #include "../src/dsp/clee_zeit.hpp"
 #include "../src/dsp/clee_werk.hpp"
+#include "../src/dsp/clee_klang.hpp"
 #include <cstring>
 #include <string>
 #include <cstdio>
@@ -769,6 +770,231 @@ static void testDirigent() {
 	}
 }
 
+// ---------------------------------------------------------------- Stufe 4
+// Grundfrequenz per Autokorrelation (Suche ±12 % um den Erwartungswert, parabolisch verfeinert)
+static float grundfrequenz(const std::vector<float>& x, float erwartet) {
+	int p0 = (int) (SR / erwartet);
+	int lo = (int) (p0 * 0.88f), hi = (int) (p0 * 1.12f) + 1;
+	int n = (int) x.size() - hi - 1;
+	std::vector<double> r(hi + 2, 0.0);
+	for (int lag = lo - 1; lag <= hi + 1; lag++) {
+		double s = 0;
+		for (int i = 0; i < n; i++) s += (double) x[i] * x[i + lag];
+		r[lag] = s;
+	}
+	int best = lo;
+	for (int lag = lo; lag <= hi; lag++)
+		if (r[lag] > r[best]) best = lag;
+	double a = r[best - 1], b = r[best], c = r[best + 1];
+	double off = 0.5 * (a - c) / (a - 2 * b + c);
+	return (float) (SR / (best + off));
+}
+static float cent(float f, float soll) { return 1200.f * std::log2(f / soll); }
+
+static void testBalg() {
+	std::printf("Balg\n");
+	for (int reg = 0; reg < REGISTER_ZAHL; reg++) {
+		for (float hz : {110.f, 220.f, 440.f}) {
+			BalgStimme b;
+			std::vector<float> x;
+			for (int i = 0; i < (int) SR; i++) {
+				float y = b.process(hz, true, 0.8f, reg, 0.f, 0.5f, 0.2f, 0.5f, SR);
+				if (i > SR / 4) x.push_back(y);
+			}
+			const Zungenplan& Z = zungenplan(reg);
+			int tief = 0;
+			for (int k = 0; k < Z.n; k++) tief = std::min(tief, Z.okt[k]);
+			float soll = hz * std::pow(2.f, (float) tief);
+			float f = grundfrequenz(x, soll);
+			CHECK(std::fabs(cent(f, soll)) < 8.f, "Balg %s %.0f Hz: %.2f Hz (%.1f Cent)\n", REGISTER_NAME[reg], soll, f, cent(f, soll));
+			CHECK(finiteAll(x, 1.01f), "Balg Bereich\n");
+			float rms = 0;
+			for (float v : x) rms += v * v;
+			rms = std::sqrt(rms / x.size());
+			CHECK(rms > 0.1f && rms < 0.9f, "Balg Pegel %.2f\n", rms);
+		}
+	}
+	// Druck regelt die Lautstärke, ohne Gate klingt sie aus
+	{
+		BalgStimme a, b;
+		float ra = 0, rb = 0;
+		for (int i = 0; i < (int) SR; i++) {
+			float ya = a.process(220.f, true, 0.3f, 0, 0.f, 0.5f, 0.2f, 0.5f, SR);
+			float yb = b.process(220.f, true, 1.0f, 0, 0.f, 0.5f, 0.2f, 0.5f, SR);
+			if (i > SR / 2) {
+				ra += ya * ya;
+				rb += yb * yb;
+			}
+		}
+		CHECK(rb > 2.f * ra, "Druck: leise %.3f < laut %.3f\n", ra, rb);
+		for (int i = 0; i < (int) (SR * 0.5f); i++) a.process(220.f, false, 0.3f, 0, 0.f, 0.5f, 0.2f, 0.5f, SR);
+		CHECK(a.env < 1e-3f, "Balg klingt aus (%.5f)\n", a.env);
+	}
+	// Musette: Tremolo macht Schwebung (Hüllkurve schwankt), ohne Tremolo nicht
+	{
+		auto schwankung = [](float trem) {
+			BalgStimme b;
+			std::vector<float> env;
+			float e = 0;
+			for (int i = 0; i < (int) (2 * SR); i++) {
+				float y = b.process(440.f, true, 0.8f, 2, trem, 0.5f, 0.2f, 0.f, SR);
+				e += 0.002f * (std::fabs(y) - e);
+				if (i > SR / 2 && i % 480 == 0) env.push_back(e);
+			}
+			float mn = 1e9f, mx = 0.f;
+			for (float v : env) {
+				mn = std::min(mn, v);
+				mx = std::max(mx, v);
+			}
+			return (mx - mn) / std::max(mx, 1e-6f);
+		};
+		float ohne = schwankung(0.f), mit = schwankung(20.f);
+		CHECK(mit > 2.f * ohne && mit > 0.15f, "Musette-Schwebung: ohne %.3f, mit %.3f\n", ohne, mit);
+	}
+}
+
+static void testSaite() {
+	std::printf("Saite\n");
+	for (float hz : {41.2f, 55.f, 98.f, 220.f, 440.f}) {
+		for (float hell : {0.2f, 0.8f}) {
+			SaiteStimme s;
+			s.init(SR);
+			s.zupfen(hz, hell, 0.15f, 1.f, SR);
+			std::vector<float> x;
+			for (int i = 0; i < (int) SR; i++) {
+				float y = s.process(hz, 0.6f, hell, 0.f, 0.f, SR);
+				if (i > SR / 5) x.push_back(y);
+			}
+			float f = grundfrequenz(x, hz);
+			CHECK(std::fabs(cent(f, hz)) < 6.f, "Saite %.1f Hz (hell %.1f): %.2f Hz (%.1f Cent)\n", hz, hell, f, cent(f, hz));
+			CHECK(finiteAll(x, 2.f), "Saite Bereich\n");
+		}
+	}
+	// Dauer: kurz klingt schneller aus als lang
+	{
+		auto rest = [](float dauer) {
+			SaiteStimme s;
+			s.init(SR);
+			s.zupfen(98.f, 0.5f, 0.15f, 1.f, SR);
+			float e0 = 0, e1 = 0;
+			for (int i = 0; i < (int) (2 * SR); i++) {
+				float y = s.process(98.f, dauer, 0.5f, 0.f, 0.f, SR);
+				if (i < SR / 5) e0 += y * y;
+				if (i > (int) (1.8f * SR)) e1 += y * y;
+			}
+			return 10.f * std::log10(e1 / (e0 + 1e-12f) + 1e-12f);
+		};
+		float kurz = rest(0.1f), lang = rest(0.9f);
+		CHECK(kurz < lang - 15.f, "Dauer: kurz %.1f dB < lang %.1f dB\n", kurz, lang);
+	}
+	// Bogen hält den Ton; ohne Zupfen und Bogen Stille; alles stabil mit Körper
+	{
+		SaiteStimme s;
+		s.init(SR);
+		float e = 0;
+		for (int i = 0; i < (int) (3 * SR); i++) {
+			float y = s.process(55.f, 0.5f, 0.5f, 1.f, 1.f, SR);
+			if (i > 2 * SR) e += y * y;
+		}
+		float rms = std::sqrt(e / SR);
+		CHECK(rms > 0.02f && rms < 2.f, "Bogen hält den Ton (%.3f)\n", rms);
+		SaiteStimme t;
+		t.init(SR);
+		float m = 0;
+		for (int i = 0; i < (int) SR; i++) m = std::max(m, std::fabs(t.process(55.f, 0.5f, 0.5f, 0.f, 1.f, SR)));
+		CHECK(m == 0.f, "ohne Anregung still\n");
+	}
+}
+
+static void testEcho() {
+	std::printf("Echo\n");
+	for (float sek : {0.05f, 0.25f, 1.0f}) {
+		EchoKern e;
+		e.init(SR);
+		int first = -1, second = -1;
+		for (int i = 0; i < (int) (2.5f * sek * SR) + 100; i++) {
+			float l, r;
+			e.process(i == 0 ? 1.f : 0.f, i == 0 ? 1.f : 0.f, sek, 0.5f, 1.f, false, SR, l, r);
+			if (std::fabs(l) > 0.2f && first < 0) first = i;
+			if (first >= 0 && i > first + 10 && std::fabs(l) > 0.1f && second < 0) second = i;
+		}
+		int soll = (int) std::lround(sek * SR);
+		CHECK(std::abs(first - soll) <= 1, "Echo %.2f s: erstes Echo bei %d (soll %d)\n", sek, first, soll);
+		CHECK(std::abs(second - 2 * soll) <= 2, "Echo %.2f s: zweites bei %d\n", sek, second);
+	}
+	// Rückkopplung 1,05 bleibt begrenzt; 0,6 klingt aus; Ping-Pong wechselt die Seite
+	{
+		EchoKern e;
+		e.init(SR);
+		float mx = 0, l, r;
+		Rng rng;
+		for (int i = 0; i < (int) (10 * SR); i++) {
+			float in = i < SR ? ((rng.next() & 0xFFFF) / 32768.f - 1.f) : 0.f;
+			e.process(in, in, 0.1f, 1.05f, 0.7f, false, SR, l, r);
+			mx = std::max(mx, std::fabs(l));
+			if (!std::isfinite(l)) {
+				mx = 1e9f;
+				break;
+			}
+		}
+		CHECK(mx < 2.1f, "volle Rückkopplung begrenzt (%.2f)\n", mx);
+		EchoKern p;
+		p.init(SR);
+		int links = -1, rechts = -1;
+		for (int i = 0; i < (int) (0.5f * SR); i++) {
+			p.process(i == 0 ? 1.f : 0.f, 0.f, 0.1f, 0.8f, 1.f, true, SR, l, r);
+			if (links < 0 && std::fabs(l) > 0.2f) links = i;
+			if (rechts < 0 && std::fabs(r) > 0.2f) rechts = i;
+		}
+		CHECK(std::abs(links - 4800) <= 1 && std::abs(rechts - 9600) <= 2, "Ping-Pong: links %d, rechts %d\n", links, rechts);
+	}
+}
+
+static void testRaum() {
+	std::printf("Raum\n");
+	for (float nh : {0.2f, 0.6f}) {
+		RaumKern r;
+		r.init(SR);
+		std::vector<float> e;
+		float l, rr;
+		for (int i = 0; i < (int) (6 * SR); i++) {
+			r.process(i == 0 ? 1.f : 0.f, i == 0 ? 1.f : 0.f, 0.5f, nh, 0.3f, 0.f, 1.f, l, rr);
+			e.push_back(l * l + rr * rr);
+			if (!std::isfinite(l) || !std::isfinite(rr)) break;
+		}
+		CHECK(e.size() == (size_t) (6 * SR), "Raum endlich\n");
+		// Energie in 100-ms-Fenstern; Abfall 60 dB ≈ eingestellte Nachhallzeit
+		float t60soll = 0.3f * std::pow(66.f, nh);
+		std::vector<float> win;
+		for (size_t i = 0; i + 4800 <= e.size(); i += 4800) {
+			double s = 0;
+			for (size_t k = 0; k < 4800; k++) s += e[i + k];
+			win.push_back((float) (10 * std::log10(s + 1e-30)));
+		}
+		// Steigung zwischen Fenster 2 und dem Fenster bei ~0,8·T60 (linear in dB)
+		int a = 2, b = std::min((int) win.size() - 1, std::max(4, (int) (0.8f * t60soll / 0.1f)));
+		float steigung = (win[b] - win[a]) / ((b - a) * 0.1f);  // dB/s
+		float t60 = -60.f / steigung;
+		CHECK(t60 > 0.6f * t60soll && t60 < 1.5f * t60soll, "Nachhall %.2f s (soll %.2f s)\n", t60, t60soll);
+	}
+	// Breite 0 → mono; lange Belastung mit Rauschen stabil
+	{
+		RaumKern r;
+		r.init(SR);
+		Rng rng;
+		float l, rr, mx = 0, diff = 0;
+		for (int i = 0; i < (int) (20 * SR); i++) {
+			float in = (rng.next() & 0xFFFF) / 32768.f - 1.f;
+			float in2 = (rng.next() & 0xFFFF) / 32768.f - 1.f;
+			r.process(in, in2, 1.f, 1.f, 0.f, 1.f, 0.f, l, rr);
+			mx = std::max(mx, std::fabs(l));
+			diff = std::max(diff, std::fabs(l - rr));
+		}
+		CHECK(std::isfinite(mx) && mx > 0.1f && mx < 20.f, "Raum stabil bei 20 s Rauschen, größter Nachhall (%.2f)\n", mx);
+		CHECK(diff < 1e-5f, "Breite 0 = mono\n");
+	}
+}
+
 int main() {
 	testTon();
 	testSieb();
@@ -782,6 +1008,10 @@ int main() {
 	testZufall();
 	testAkkord();
 	testDirigent();
+	testBalg();
+	testSaite();
+	testEcho();
+	testRaum();
 	std::printf("%d Prüfungen, %d Fehler\n", checks, failures);
 	return failures ? 1 : 0;
 }

@@ -140,4 +140,24 @@ struct LeuchteW : Leuchte {
 	}
 };
 
+// ---------------------------------------------------------------- Familie „Klang“ (Stufe 4, koralle)
+static const NVGcolor ACCENT_KLANG = nvgRGB(0xef, 0x8a, 0x6d);
+
+struct KnobGrossK : KnobGross {
+	KnobGrossK() { setSvg(Svg::load(asset::plugin(pluginInstance, "res/components/KnobGross_Klang.svg"))); }
+};
+
+struct KnobK : Knob {
+	KnobK() { setSvg(Svg::load(asset::plugin(pluginInstance, "res/components/Knob_Klang.svg"))); }
+};
+
+struct TasterK : app::SvgSwitch {
+	TasterK() {
+		momentary = false;
+		shadow->opacity = 0.f;
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/components/Taster0_Klang.svg")));
+		addFrame(Svg::load(asset::plugin(pluginInstance, "res/components/Taster1_Klang.svg")));
+	}
+};
+
 } // namespace clee

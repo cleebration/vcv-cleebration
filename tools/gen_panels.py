@@ -22,10 +22,10 @@ HP = 5.08
 STEP_X = [7.74, 17.14, 26.54, 35.94, 45.34, 54.74, 64.14, 73.54]  # Schritte: 8 Spalten, 9,4 mm Abstand
 H = 128.5
 
-# Farben (cleebration Rack). Akzentfarbe je Familie: Stimme (Stufe 1) orange, Zeit (Stufe 2) türkis, Werk (Stufe 3) flieder
-FAMILY_ACCENT = {"Stimme": "#f29e38", "Zeit": "#5cc8b8", "Werk": "#c79bf2"}
+# Farben (cleebration Rack). Akzentfarbe je Familie: Stimme (Stufe 1) orange, Zeit (Stufe 2) türkis, Werk (Stufe 3) flieder, Klang (Stufe 4) koralle
+FAMILY_ACCENT = {"Stimme": "#f29e38", "Zeit": "#5cc8b8", "Werk": "#c79bf2", "Klang": "#ef8a6d"}
 # Dateiendung der Bauteil-Grafiken je Familie ("" = Standard/Stimme)
-FAMILY_SUFFIX = {"Stimme": "", "Zeit": "_Zeit", "Werk": "_Werk"}
+FAMILY_SUFFIX = {"Stimme": "", "Zeit": "_Zeit", "Werk": "_Werk", "Klang": "_Klang"}
 BG = "#1f2027"
 BAND = "#272932"
 TEXT = "#e8e4dc"
@@ -360,6 +360,86 @@ MODULES = {
             ("out", "INTENS", 52.5, 110.0, "INTENS"),
         ],
         "texts": [("A", 38.0, 21.4), ("B", 45.0, 21.4), ("C", 52.0, 21.4)],
+    },
+    # ------------------------------------------------------------ Stufe 4 – Familie „Klang“
+    "Balg": {
+        "hp": 12,
+        "title": "BALG",
+        "family": "Klang",
+        "items": [
+            ("big", "REG", 11.5, 28.0, "REGISTER"),
+            ("big", "PRESS", 30.5, 28.0, "DRUCK"),
+            ("big", "COLOR", 49.5, 28.0, "FARBE"),
+            ("knob", "OCT", 9.5, 48.0, "OKTAVE"),
+            ("knob", "TREM", 23.0, 48.0, "TREMOLO"),
+            ("knob", "ATTACK", 38.0, 48.0, "ANSPRACHE"),
+            ("knob", "BODY", 51.5, 48.0, "KÖRPER"),
+            ("in", "VOCT", 8.5, 80.0, "V/OKT"),
+            ("in", "GATE", 19.5, 80.0, "GATE"),
+            ("in", "PRESS", 30.5, 80.0, "BALG"),
+            ("in", "COLOR", 41.5, 80.0, "FARBE"),
+            ("in", "TREM", 52.5, 80.0, "TREM."),
+            ("out", "OUT", 41.5, 104.0, "AUS"),
+            ("out", "POLY", 52.5, 104.0, "ALLE"),
+        ],
+        "texts": [("1 Bandoneon 8'  ·  2 Bandoneon 8'+16'", 30.5, 59.5), ("3 Musette  ·  4 Akkordeon 8'+4'  ·  5 Bass 16'", 30.5, 62.3)],
+    },
+    "Saite": {
+        "hp": 10,
+        "title": "SAITE",
+        "family": "Klang",
+        "items": [
+            ("big", "DECAY", 14.0, 28.0, "DAUER"),
+            ("big", "BRIGHT", 36.8, 28.0, "HELLIGKEIT"),
+            ("knob", "OCT", 8.4, 48.0, "OKT."),
+            ("knob", "POS", 19.7, 48.0, "ANSCHL."),
+            ("knob", "BODY", 31.1, 48.0, "KÖRPER"),
+            ("knob", "BOW", 42.4, 48.0, "BOGEN"),
+            ("in", "VOCT", 8.4, 72.0, "V/OKT"),
+            ("in", "PLUCK", 19.7, 72.0, "ZUPFEN"),
+            ("in", "BOW", 31.1, 72.0, "BOGEN"),
+            ("in", "DECAY", 42.4, 72.0, "DAUER"),
+            ("in", "VEL", 8.4, 92.0, "STÄRKE"),
+            ("out", "OUT", 31.1, 104.0, "AUS"),
+            ("out", "POLY", 42.4, 104.0, "ALLE"),
+        ],
+    },
+    "Echo": {
+        "hp": 8,
+        "title": "ECHO",
+        "family": "Klang",
+        "items": [
+            ("big", "TIME", 11.0, 28.0, "ZEIT"),
+            ("big", "FB", 29.6, 28.0, "WIEDERH."),
+            ("knob", "COLOR", 11.0, 48.0, "FARBE"),
+            ("knob", "MIX", 29.6, 48.0, "MISCHUNG"),
+            ("button", "PING", 20.3, 62.0, "PING-PONG"),
+            ("in", "L", 8.0, 80.0, "EIN L"),
+            ("in", "R", 20.3, 80.0, "EIN R"),
+            ("in", "CLOCK", 32.6, 80.0, "TAKT"),
+            ("in", "TIME", 8.0, 98.0, "ZEIT"),
+            ("out", "L", 20.3, 98.0, "AUS L"),
+            ("out", "R", 32.6, 98.0, "AUS R"),
+        ],
+    },
+    "Raum": {
+        "hp": 10,
+        "title": "RAUM",
+        "family": "Klang",
+        "items": [
+            ("big", "SIZE", 14.0, 28.0, "GRÖSSE"),
+            ("big", "DECAY", 36.8, 28.0, "NACHHALL"),
+            ("knob", "DAMP", 8.4, 48.0, "DÄMPF."),
+            ("knob", "PRE", 19.7, 48.0, "VORZEIT"),
+            ("knob", "WIDTH", 31.1, 48.0, "BREITE"),
+            ("knob", "MIX", 42.4, 48.0, "MISCH."),
+            ("in", "L", 8.4, 72.0, "EIN L"),
+            ("in", "R", 19.7, 72.0, "EIN R"),
+            ("in", "DECAY", 31.1, 72.0, "NACHH."),
+            ("in", "MIX", 42.4, 72.0, "MISCH."),
+            ("out", "L", 31.1, 98.0, "AUS L"),
+            ("out", "R", 42.4, 98.0, "AUS R"),
+        ],
     },
 }
 

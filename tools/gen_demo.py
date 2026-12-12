@@ -3,6 +3,7 @@
   Erste Stimme.vcv     – spielbarer Synth aus Stufe 1 (MIDI-Keyboard)
   Takt und Schritte.vcv – Stufe 2: spielt nach dem Laden von selbst (Takt → Schritte → Leiter → Stimme)
   Ein Trigger – ein Stück.vcv – Stufe 3: START am Dirigenten spielt ein ganzes Tango-Stück und hört von selbst auf
+  Tango-Quartett.vcv – Stufe 4: wie Stufe 3, mit zwei Bandoneons (Balg), Kontrabass (Saite), Echo und Raum
 Rack 2 lädt .vcv-Dateien, die mit '{' beginnen, direkt als patch.json."""
 import json
 import os
@@ -183,3 +184,65 @@ c3 = [
     (13, 4, 14, 1, ORANGE),  # Pegel MIX → Audio rechts
 ]
 write("Ein Trigger – ein Stück.vcv", m3, c3)
+
+# ---------------------------------------------------------------- Stufe 4: Tango-Quartett
+KORALLE = "#ef8a6d"
+BALG = {"REG": 0, "PRESS": 1, "COLOR": 2, "OCT": 3, "TREM": 4, "ATTACK": 5, "BODY": 6}
+SAITE = {"DECAY": 0, "BRIGHT": 1, "OCT": 2, "POS": 3, "BODY": 4, "BOW": 5}
+ECHO = {"TIME": 0, "FB": 1, "COLOR": 2, "MIX": 3, "PING": 4}
+RAUM = {"SIZE": 0, "DECAY": 1, "DAMP": 2, "PRE": 3, "WIDTH": 4, "MIX": 5}
+
+m4 = [
+    at(mod(1, "Cleebration", "Takt", 0, {TAKT["BPM"]: 116.0, TAKT["SWING"]: 0.0, TAKT["RUN"]: 1.0,
+                                          TAKT["RATIO1"]: 9, TAKT["RATIO2"]: 6, TAKT["RATIO3"]: 3, TAKT["RATIO4"]: 0}), 0, 0),
+    at(mod(2, "Cleebration", "Dirigent", 0, {DIRIGENT["FORM"]: 0, DIRIGENT["PROG"]: 0, DIRIGENT["KEY"]: 9,
+                                              DIRIGENT["BARS"]: 1, DIRIGENT["PASSES"]: 1, DIRIGENT["WALTZ"]: 0}), 10, 0),
+    at(mod(3, "Cleebration", "Tango", 0, {TANGO["PATTERN"]: 0, TANGO["VAR"]: 0.25}), 22, 0),
+    at(mod(4, "Cleebration", "Zufall", 0, {ZUFALL["LOCK"]: 0.85, ZUFALL["JUMP"]: 0.3, ZUFALL["DENSITY"]: 0.0,
+                                            ZUFALL["LENGTH"]: 8, ZUFALL["RANGE"]: 2, ZUFALL["SCALE"]: 3, ZUFALL["ROOT"]: 9}), 32, 0),
+    at(mod(5, "Cleebration", "Akkord", 0, {AKKORD["TYPE"]: 1, AKKORD["INV"]: 1, AKKORD["FOUR"]: 1, AKKORD["WIDE"]: 0,
+                                            AKKORD["DIA"]: 1, AKKORD["MINOR"]: 1, AKKORD["KEY"]: 9}), 44, 0),
+    at(mod(15, "Core", "Notes", 0), 54, 0),
+    at(mod(6, "Cleebration", "Balg", 0, {BALG["REG"]: 0, BALG["PRESS"]: 0.85, BALG["COLOR"]: 0.6, BALG["OCT"]: -1,
+                                          BALG["TREM"]: 0.0, BALG["ATTACK"]: 0.3, BALG["BODY"]: 0.5}), 0, 1),   # Melodie: Bandoneon
+    at(mod(7, "Cleebration", "Balg", 0, {BALG["REG"]: 1, BALG["PRESS"]: 0.7, BALG["COLOR"]: 0.4, BALG["OCT"]: 0,
+                                          BALG["TREM"]: 0.0, BALG["ATTACK"]: 0.15, BALG["BODY"]: 0.6}), 12, 1),  # Akkorde: Bandoneon 8'+16'
+    at(mod(8, "Cleebration", "Saite", 0, {SAITE["DECAY"]: 0.35, SAITE["BRIGHT"]: 0.35, SAITE["OCT"]: -3, SAITE["POS"]: 0.18,
+                                           SAITE["BODY"]: 0.6, SAITE["BOW"]: 0.0}), 24, 1),                      # Kontrabass
+    at(mod(13, "Cleebration", "Pegel", 0, {PEGEL["LEVEL1"]: 0.85, PEGEL["LEVEL2"]: 0.75, PEGEL["LEVEL3"]: 1.0,
+                                            PEGEL["MASTER"]: 1.0}), 34, 1),
+    at(mod(9, "Cleebration", "Echo", 0, {ECHO["TIME"]: 4 / 9, ECHO["FB"]: 0.3, ECHO["COLOR"]: 0.4, ECHO["MIX"]: 0.18,
+                                          ECHO["PING"]: 1.0}), 42, 1),
+    at(mod(10, "Cleebration", "Raum", 0, {RAUM["SIZE"]: 0.6, RAUM["DECAY"]: 0.5, RAUM["DAMP"]: 0.45, RAUM["PRE"]: 0.1,
+                                           RAUM["WIDTH"]: 1.0, RAUM["MIX"]: 0.25}), 50, 1),
+    at(mod(14, "Core", "AudioInterface2", 0), 60, 1),
+]
+m4[5]["data"] = {"text": "TANGO-QUARTETT\n\nDrück START am Dirigenten.\n\nZwei Bandoneons (Balg: Melodie und Akkorde) und ein "
+                          "Kontrabass (Saite) spielen ein Tango-Stück in a-Moll, mit Echo und Raum. Es hört von selbst auf.\n\n"
+                          "Zufall → NEU würfelt eine neue Melodie."}
+c4 = [
+    (1, 0, 2, 0, FLIEDER),   # Takt ×4 → Dirigent TAKT
+    (1, 4, 9, 2, KORALLE),   # Takt (Viertel) → Echo TAKT
+    (2, 0, 3, 0, FLIEDER),   # Dirigent TAKT → Tango
+    (2, 0, 4, 0, FLIEDER),   # → Zufall
+    (2, 2, 3, 1, GRAU),      # Dirigent RESET → Tango
+    (2, 2, 4, 1, GRAU),      # → Zufall
+    (2, 5, 5, 0, WEISS),     # Dirigent GRUND → Akkord
+    (2, 5, 8, 0, WEISS),     # → Saite V/OKT (Kontrabass)
+    (2, 6, 5, 3, GRAU),      # Dirigent MOLL → Akkord
+    (2, 9, 4, 5, FLIEDER),   # Dirigent INTENS → Zufall DICHTE
+    (4, 0, 6, 0, WEISS),     # Zufall CV → Balg (Melodie) V/OKT
+    (4, 1, 6, 1, GRAU),      # Zufall GATE → Balg (Melodie) GATE
+    (5, 4, 7, 0, WEISS),     # Akkord ALLE → Balg (Akkorde) V/OKT
+    (3, 2, 7, 1, GRAU),      # Tango AKKORD → Balg (Akkorde) GATE
+    (3, 0, 8, 1, GRAU),      # Tango BASS → Saite ZUPFEN
+    (6, 0, 13, 0, KORALLE),  # Balg (Melodie) → Pegel 1
+    (7, 0, 13, 1, KORALLE),  # Balg (Akkorde) → Pegel 2
+    (8, 0, 13, 2, KORALLE),  # Saite → Pegel 3
+    (13, 4, 9, 0, ORANGE),   # Pegel MIX → Echo
+    (9, 0, 10, 0, KORALLE),  # Echo L → Raum L
+    (9, 1, 10, 1, KORALLE),  # Echo R → Raum R
+    (10, 0, 14, 0, ORANGE),  # Raum L → Audio links
+    (10, 1, 14, 1, ORANGE),  # Raum R → Audio rechts
+]
+write("Tango-Quartett.vcv", m4, c4)
