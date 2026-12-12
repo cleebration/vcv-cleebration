@@ -1,5 +1,9 @@
 # Änderungen
 
+## 2.4.2 – 2026-12-12
+- Anzeige-Feld: zu lange Zeilen werden kleiner geschrieben statt über den Rand zu laufen (Mitschnitt-Dateiname)
+- README: englischer Überblick
+
 ## 2.4.1 – 2026-12-12
 - Modul-Tags auf die gültige VCV-Liste gebracht (Library-Prüfung ohne Tag-Warnungen)
 

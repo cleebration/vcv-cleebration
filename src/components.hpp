@@ -1,6 +1,7 @@
 // Eigene Bauteile im cleebration-Look (keine Component-Library-Grafiken → kommerziell frei nutzbar).
 #pragma once
 #include "plugin.hpp"
+#include <functional>
 
 namespace clee {
 
@@ -192,6 +193,19 @@ struct Anzeige : widget::Widget {
 	std::function<std::string(int)> zeile;
 	NVGcolor farbe = ACCENT_BRUECKE;
 
+	// Text in die Breite einpassen: zu lange Zeilen werden kleiner geschrieben (bis 60 %), dann abgeschnitten
+	void zeichne(const DrawArgs& args, const std::string& t, float groesse, float y) {
+		float platz = box.size.x - 12.f;
+		nvgFontSize(args.vg, groesse);
+		float b[4];
+		float w = nvgTextBounds(args.vg, 0.f, 0.f, t.c_str(), NULL, b);
+		if (w > platz) nvgFontSize(args.vg, std::max(groesse * 0.6f, groesse * platz / w));
+		nvgSave(args.vg);
+		nvgScissor(args.vg, 0.f, 0.f, box.size.x - 4.f, box.size.y);
+		nvgText(args.vg, 6.f, y, t.c_str(), NULL);
+		nvgRestore(args.vg);
+	}
+
 	void drawLayer(const DrawArgs& args, int layer) override {
 		if (layer == 1 && zeile) {
 			std::shared_ptr<window::Font> font = APP->window->loadFont(asset::system("res/fonts/ShareTechMono-Regular.ttf"));
@@ -199,10 +213,8 @@ struct Anzeige : widget::Widget {
 				nvgFontFaceId(args.vg, font->handle);
 				nvgFillColor(args.vg, farbe);
 				nvgTextAlign(args.vg, NVG_ALIGN_LEFT | NVG_ALIGN_MIDDLE);
-				nvgFontSize(args.vg, 14.f);
-				nvgText(args.vg, 6.f, box.size.y * 0.34f, zeile(0).c_str(), NULL);
-				nvgFontSize(args.vg, 10.f);
-				nvgText(args.vg, 6.f, box.size.y * 0.74f, zeile(1).c_str(), NULL);
+				zeichne(args, zeile(0), 14.f, box.size.y * 0.34f);
+				zeichne(args, zeile(1), 10.f, box.size.y * 0.74f);
 			}
 		}
 		Widget::drawLayer(args, layer);
